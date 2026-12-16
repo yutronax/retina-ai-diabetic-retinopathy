@@ -161,7 +161,7 @@ def main() -> None:
     patient_map = load_patient_map(args.csv, args.image_column, args.patient_column)
     records = []
     for label, cls_dir in enumerate(class_dirs):
-        for src in cls_dir.iterdir():
+        for src in sorted(cls_dir.iterdir()):
             if src.suffix.lower() not in IMAGE_EXTS:
                 continue
             patient_id = patient_map.get(src.stem) or extract_patient_id(src)
