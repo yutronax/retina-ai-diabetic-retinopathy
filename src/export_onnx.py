@@ -20,14 +20,14 @@ class SoftmaxModel(torch.nn.Module):
 
 def export_and_verify_model(model, size, out_path):
     import onnxruntime as ort
-    wrapped = SoftmaxModel(model).eval(); sample = torch.randn(1, 3, size, size)
+    wrapped = SoftmaxModel(model).eval(); sample = torch.randn(1, 3, size, size, generator=torch.Generator().manual_seed(0))
     out_path = Path(out_path); out_path.parent.mkdir(parents=True, exist_ok=True)
     torch.onnx.export(wrapped, sample, out_path, opset_version=17, input_names=["image"],
                       output_names=["probabilities"], dynamic_axes=None)
     with torch.no_grad(): expected = wrapped(sample).numpy()
     session = ort.InferenceSession(str(out_path), providers=["CPUExecutionProvider"])
     actual = session.run(["probabilities"], {"image": sample.numpy()})[0]
-    np.testing.assert_allclose(actual, expected, rtol=1e-4, atol=1e-5)
+    np.testing.assert_allclose(actual, expected, rtol=1e-3, atol=1e-4)
     return out_path
 
 

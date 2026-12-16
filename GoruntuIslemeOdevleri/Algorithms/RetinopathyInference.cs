@@ -21,6 +21,9 @@ internal sealed class PreprocessConfig
     public double BenGrahamSigma { get; init; } = 10.0;
     public double ClaheClipLimit { get; init; } = 2.0;
     public int ClaheTileGridSize { get; init; } = 8;
+    public bool HarmonizeColor { get; init; } = true;
+    public int HarmonizeSize { get; init; } = 512;
+    public double ColorThreshold { get; init; } = 8.0;
 
     public static PreprocessConfig Load(string path)
     {
@@ -72,9 +75,47 @@ internal static class RetinopathyInference
     }
 
     // src/preprocess.py ile aynı sıra ve OpenCV işlemleri: RGB, crop, yöntem.
+    // src/preprocess.py is_color: kanallar arası ortalama mutlak fark.
+    private static bool IsColor(Mat rgb, double threshold)
+    {
+        Mat[] ch = Cv2.Split(rgb);
+        try
+        {
+            using Mat d1 = new(); using Mat d2 = new();
+            Cv2.Absdiff(ch[0], ch[1], d1); Cv2.Absdiff(ch[1], ch[2], d2);
+            return (Cv2.Mean(d1).Val0 + Cv2.Mean(d2).Val0) / 2.0 > threshold;
+        }
+        finally { foreach (Mat c in ch) c.Dispose(); }
+    }
+
+    // src/preprocess.py harmonize_color: yeşil kanal, kırpma, boyut, CLAHE(2.0, 8x8), 3 kanal.
+    private static Mat HarmonizeColor(Mat rgb, int size, int threshold)
+    {
+        Mat[] ch = Cv2.Split(rgb);
+        try
+        {
+            Mat green = ch[1];
+            using Mat mask = new();
+            Cv2.Threshold(green, mask, threshold, 255, ThresholdTypes.Binary);
+            Rect box = Cv2.BoundingRect(mask);
+            using Mat cropped = box.Width > 0 && box.Height > 0 ? new Mat(green, box).Clone() : green.Clone();
+            using Mat resized = new();
+            Cv2.Resize(cropped, resized, new Size(size, size), 0, 0, InterpolationFlags.Area);
+            using CLAHE clahe = Cv2.CreateCLAHE(2.0, new Size(8, 8));
+            using Mat enhanced = new();
+            clahe.Apply(resized, enhanced);
+            Mat result = new();
+            Cv2.Merge([enhanced, enhanced, enhanced], result);
+            return result;
+        }
+        finally { foreach (Mat c in ch) c.Dispose(); }
+    }
+
     private static Mat Preprocess(Mat rgb, PreprocessConfig config)
     {
-        Mat current = rgb.Clone();
+        Mat current = config.HarmonizeColor && IsColor(rgb, config.ColorThreshold)
+            ? HarmonizeColor(rgb, config.HarmonizeSize, config.CropThreshold)
+            : rgb.Clone();
         if (config.Crop)
         {
             using Mat gray = new();
