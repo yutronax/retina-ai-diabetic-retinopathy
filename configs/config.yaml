@@ -1,5 +1,8 @@
 seed: 42
 
+split:
+  on_missing_id: error  # error | warn_fallback
+
 data:
   image_size: 224
   num_classes: 5
@@ -13,6 +16,7 @@ model:
   dropout: 0.3
 
 train:
+  selection_metric: qwk   # qwk | macro_f1 | referable_roc_auc | accuracy
   epochs: 25
   lr: 0.0003
   weight_decay: 0.00001
@@ -20,3 +24,7 @@ train:
   use_class_weights: true
   checkpoint_dir: outputs/checkpoints
   log_dir: outputs/logs
+
+evaluate:
+  n_boot: 1000
+  ece_bins: 15

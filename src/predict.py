@@ -21,10 +21,10 @@ def main() -> None:
     parser.add_argument("--config", default="configs/config.yaml")
     args = parser.parse_args()
 
-    cfg = load_config(args.config)
     device = get_device()
 
     checkpoint = torch.load(args.checkpoint, map_location=device)
+    cfg = checkpoint["config"] if "config" in checkpoint else load_config(args.config)
     classes = checkpoint["classes"]
 
     model = build_model(cfg["model"]["arch"], cfg["data"]["num_classes"], pretrained=False)
