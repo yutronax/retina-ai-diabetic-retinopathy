@@ -32,7 +32,9 @@ def main() -> None:
     model.to(device)
     model.eval()
 
-    transform = build_transforms(cfg["data"]["image_size"], train=False)
+    transform = build_transforms(
+        cfg["data"]["image_size"], train=False, preprocess_config=cfg.get("preprocess")
+    )
     image = Image.open(args.image).convert("RGB")
     tensor = transform(image).unsqueeze(0).to(device)
 

@@ -51,7 +51,7 @@ def split_files(files: list[Path], val_ratio: float, test_ratio: float, seed: in
 
 def extract_patient_id(path: Path) -> str | None:
     """Extract common EyePACS-style patient id, e.g. 123_left -> 123."""
-    match = re.match(r"^(.+?)[_-](?:left|right)(?:[_-].*)?$", path.stem, re.IGNORECASE)
+    match = re.match(r"^(.+?)[_-](?:left|right)(?:[._-].*)?$", path.stem, re.IGNORECASE)
     return match.group(1) if match else None
 
 

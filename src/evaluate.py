@@ -90,6 +90,7 @@ def main() -> None:
         cfg["data"]["batch_size"],
         cfg["data"]["num_workers"],
         classes,
+        preprocess_config=cfg.get("preprocess"),
     )
 
     model = build_model(cfg["model"]["arch"], cfg["data"]["num_classes"], pretrained=False)

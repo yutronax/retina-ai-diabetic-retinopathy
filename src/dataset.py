@@ -3,6 +3,8 @@ from pathlib import Path
 from torchvision import datasets, transforms
 from torch.utils.data import DataLoader
 
+from src.preprocess import FundusPreprocess
+
 
 class OrderedImageFolder(datasets.ImageFolder):
     """ImageFolder that preserves the clinically meaningful configured class order."""
@@ -31,12 +33,14 @@ class OrderedImageFolder(datasets.ImageFolder):
         return classes, {name: index for index, name in enumerate(classes)}
 
 
-def build_transforms(image_size: int, train: bool) -> transforms.Compose:
+def build_transforms(image_size: int, train: bool, preprocess_config: dict | None = None) -> transforms.Compose:
     normalize = transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    preprocessing = FundusPreprocess(preprocess_config)
 
     if train:
         return transforms.Compose(
             [
+                preprocessing,
                 transforms.RandomResizedCrop(image_size, scale=(0.85, 1.0)),
                 transforms.RandomHorizontalFlip(),
                 transforms.RandomRotation(15),
@@ -48,6 +52,7 @@ def build_transforms(image_size: int, train: bool) -> transforms.Compose:
 
     return transforms.Compose(
         [
+            preprocessing,
             transforms.Resize((image_size, image_size)),
             transforms.ToTensor(),
             normalize,
@@ -61,17 +66,18 @@ def build_dataloaders(
     batch_size: int,
     num_workers: int,
     class_names: list[str],
+    preprocess_config: dict | None = None,
 ):
     data_dir = Path(data_dir)
 
     train_ds = OrderedImageFolder(
-        data_dir / "train", class_names, transform=build_transforms(image_size, train=True)
+        data_dir / "train", class_names, transform=build_transforms(image_size, train=True, preprocess_config=preprocess_config)
     )
     val_ds = OrderedImageFolder(
-        data_dir / "val", class_names, transform=build_transforms(image_size, train=False)
+        data_dir / "val", class_names, transform=build_transforms(image_size, train=False, preprocess_config=preprocess_config)
     )
     test_ds = OrderedImageFolder(
-        data_dir / "test", class_names, transform=build_transforms(image_size, train=False)
+        data_dir / "test", class_names, transform=build_transforms(image_size, train=False, preprocess_config=preprocess_config)
     )
 
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=num_workers)
