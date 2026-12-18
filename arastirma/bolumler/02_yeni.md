@@ -1,0 +1,5 @@
+## 1. Giriş
+
+Fundus fotoğraflarının otomatik analizi, ulusal tarama programlarının kapsadığı nüfusun genişletilmesinde kullanılabilmektedir [3]. Gulshan ve arkadaşları, 128.175 retinal görüntüyle geliştirilen derin öğrenme algoritmasını EyePACS-1 ve Messidor-2 veri kümelerinde değerlendirmiştir. Sevk edilebilir diyabetik retinopatinin saptanmasında ROC-AUC değeri EyePACS-1 için 0,991, Messidor-2 için 0,990 olarak bildirilmiştir [2]. Bu değerlendirme, sevk edilebilir diyabetik retinopatinin saptanmasına yönelik ikili bir sınıflandırma görevidir [2,3].
+
+Bu çalışmada EfficientNet-B0 tabanlı bir modelin kullanıldığı, yeniden üretilebilir bir deney hattı uygulanmıştır. Deney hattı hasta-bazlı veri bölme, sınıf-ağırlıklı öğrenme, doğrulama kümesindeki QWK değerine dayalı model seçimi ve test kümesinde QWK, makro-F1, sınıf derecesi ortalama mutlak hatası, Brier skoru, beklenen kalibrasyon hatası, sevk edilebilir diyabetik retinopati ROC-AUC değeri ve sınıf-bazlı ölçütlerin hesaplanmasını içermektedir.

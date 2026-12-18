@@ -1,0 +1,488 @@
+<!DOCTYPE html><html lang='tr'><head><meta charset='utf-8'><style>body{font-family:'Times New Roman',serif;font-size:11pt;line-height:1.45;max-width:17cm;margin:auto;text-align:justify}
+h1{font-size:16pt;text-align:center}h2{font-size:13pt;margin-top:1.2em}h3{font-size:11.5pt}
+table{border-collapse:collapse;margin:.6em auto;font-size:9pt}th,td{border:1px solid #888;padding:3px 6px}th{background:#eee}
+figure{margin:.8em 0;page-break-inside:avoid;text-align:center}img{max-width:62%;max-height:8.5cm}figcaption{font-size:9pt;font-style:italic;margin-top:.2em}
+@page{size:A4;margin:2cm}</style></head><body><h1>Fundus Fotoğraflarından Beş Sınıflı Diyabetik Retinopati Derecelendirmesi: Hasta-Bazlı Bölme ve EfficientNet Tabanlı Bir Yaklaşım</h1>
+<h2>Özet</h2>
+<p>Bu çalışmada DR yok, hafif, orta, şiddetli ve proliferatif DR olmak üzere beş sınıflı diyabetik retinopati derecelendirmesi için EfficientNet-B0 tabanlı bir sistem kullanılmıştır. Sistem; ImageNet ön-eğitimli bir omurga, çevrim içi veri artırma, sınıf frekanslarına dayalı ağırlıklı çapraz entropi kaybı ve hasta kimliklerine göre gruplandırılmış eğitim, doğrulama ve test bölümleri kullanmıştır. Hasta kimliği çıkarılamayan örnek bulunduğunda yapılandırılan davranış işlemi hatayla durdurmaktır. Model seçimi, doğrulama kümesindeki karesel ağırlıklı kappa değerine göre yapılmıştır. Değerlendirme hattı karesel ağırlıklı kappa, makro-F1, sevk edilebilir DR için ROC-AUC, derece ortalama mutlak hatası, sınıf bazlı ölçütler, Brier skoru, beklenen kalibrasyon hatası ve hasta düzeyinde bootstrap güven aralıkları üretmiştir. Test kümesinde 42, 123 ve 456 seed değerleri için karesel ağırlıklı kappa sırasıyla 0,777, 0,793 ve 0,795; makro-F1 0,603, 0,604 ve 0,600; sevk edilebilir DR ROC-AUC ise 0,908, 0,918 ve 0,913 olarak ölçülmüştür. Uyumlu ön işleme uygulanan APTOS değerlendirmesinde aynı seed sırası için karesel ağırlıklı kappa 0,837, 0,843 ve 0,843; makro-F1 0,402, 0,470 ve 0,475; sevk edilebilir DR ROC-AUC 0,958, 0,962 ve 0,967 olarak bulunmuştur. Seed 42 ile ham APTOS görüntülerinde bu değerler sırasıyla -0,174, 0,146 ve 0,539'dur.</p>
+<p><strong>Anahtar kelimeler:</strong> diyabetik retinopati, fundus görüntüsü, EfficientNet, transfer öğrenme, hasta bazlı bölme, karesel ağırlıklı kappa, sınıf dengesizliği.</p>
+<h2>1. Giriş</h2>
+<p>Fundus fotoğraflarının otomatik analizi, ulusal tarama programlarının kapsadığı nüfusun genişletilmesinde kullanılabilmektedir [1]. Gulshan ve arkadaşları, 128.175 retinal görüntüyle geliştirilen derin öğrenme algoritmasını EyePACS-1 ve Messidor-2 veri kümelerinde değerlendirmiştir. Sevk edilebilir diyabetik retinopatinin saptanmasında ROC-AUC değeri EyePACS-1 için 0,991, Messidor-2 için 0,990 olarak bildirilmiştir [2]. Bu değerlendirme, sevk edilebilir diyabetik retinopatinin saptanmasına yönelik ikili bir sınıflandırma görevidir [1,2].</p>
+<p>Bu çalışmada EfficientNet-B0 tabanlı bir modelin kullanıldığı, yeniden üretilebilir bir deney hattı uygulanmıştır. Deney hattı hasta-bazlı veri bölme, sınıf-ağırlıklı öğrenme, doğrulama kümesindeki QWK değerine dayalı model seçimi ve test kümesinde QWK, makro-F1, sınıf derecesi ortalama mutlak hatası, Brier skoru, beklenen kalibrasyon hatası, sevk edilebilir diyabetik retinopati ROC-AUC değeri ve sınıf-bazlı ölçütlerin hesaplanmasını içermektedir.</p>
+<h2>2. Mevcut Yöntemler</h2>
+<h3>2.1. Klasik görüntü işleme yaklaşımları</h3>
+<p>Rasta ve arkadaşlarının retinal görüntü ön işleme karşılaştırmasında yeşil kanal üzerinde kontrast sınırlı adaptif histogram eşitleme (CLAHE) uygulanmış; ayrıca önceki retinal görüntü segmentasyonu çalışmalarında histogram belirtimi kullanıldığı aktarılmıştır [3].</p>
+<p>Bu çalışmanın Ben Graham ön işleme uygulaması, siyah olmayan retinal içeriğin sınırlayıcı kutusunu kırpmakta ve Gaussian bulanıklaştırmayla elde edilen görüntüyü ağırlıklı olarak özgün görüntüden çıkarmaktadır.</p>
+<h3>2.2. CNN ve transfer öğrenme</h3>
+<p>EfficientNet ailesinde ağ derinliği, genişliği ve giriş çözünürlüğü birlikte ölçeklenmektedir [4]. Chilukoti ve arkadaşları, EyePACS üzerinde eğitilmiş EfficientNet-B3 modelini APTOS ve Messidor-2 veri kümelerinde ince ayarlamış ve topluluk stratejisiyle sırasıyla 0,967 ve 0,944 QWK bildirmiştir [4].</p>
+<p>DR derecelendirme çalışmalarında çok ölçekli artık ağlar ve çapraz dikkat, lezyon dikkati ve model toplulukları kullanılmıştır [4,5]. Mevcut sistem EfficientNet-B0 omurgasını, çapraz entropi kaybını ve softmax olasılıklarını kullanmaktadır; ordinal regresyon veya kümülatif eşik tahmini uygulanmamıştır.</p>
+<h3>2.3. Vision Transformer ve retinal temel modeller</h3>
+<p>Mevcut çalışmada Vision Transformer veya retinal temel model uygulanmamıştır.</p>
+<h3>2.4. Ticari ve otonom sistemler</h3>
+<p>FDA'nın 2018 tarihli De Novo belgesinde IDx-DR, daha önce diyabetik retinopati tanısı almamış yetişkin diyabet hastalarında Topcon NW400 kamera ile hafiften ileri diyabetik retinopatinin saptanması için değerlendirilmiştir [6]. Belgede düzeltilmiş duyarlılık %87,2, düzeltilmiş özgüllük %90,7 ve görüntülenebilirlik %96,1 olarak bildirilmiştir [6].</p>
+<h2>3. Mevcut Yöntemlerin Eksiklikleri</h2>
+<h3>3.1. Hasta düzeyinde bölme yapılmaması</h3>
+<p>DeepDRiD veri kümesinde her hastanın sağ ve sol gözüne ait görüntüler bulunmaktadır [7]. Bu yapıdaki verilerin görüntü düzeyinde rastgele bölünmesi, aynı hastaya ait iki gözün farklı veri bölümlerine atanmasına izin verir. FDA'nın IDx-DR belgesi, aynı hastadan birden çok örnek kullanıldığında istatistiksel bağımsızlığın yeterli gerekçe olmadan varsayılmaması gerektiğini belirtmektedir [6]. Bu nedenle eğitim, doğrulama ve test bölümleri hasta kimliği bakımından ayrık oluşturulmalıdır.</p>
+<h3>3.2. Sınıf dengesizliği</h3>
+<p>DR evrelemesinde doğruluk gibi ölçütler, bütün evreler saptanmadığında da yüksek değer alabilir. QWK, dengesiz DR verileri için kullanılan ve gerçek etiket ile tahmin edilen etiket arasındaki uyuşmazlığı dikkate alan bir ölçüttür [4].</p>
+<h3>3.3. Yalnız doğruluk raporlanması</h3>
+<p>Doğruluk, gerçek ve tahmin edilen dereceler arasındaki uzaklığı dikkate almaz. QWK bu uzaklığı karesel ağırlıklarla hesaba katar ve DR sınıflandırmasında birincil ölçüt olarak kullanılabilir [4]:</p>
+<p>[
+w_{ij}=\frac{(i-j)^2}{(K-1)^2},
+\qquad
+\kappa_Q=
+1-\frac{\sum_{i,j}w_{ij}O_{ij}}
+{\sum_{i,j}w_{ij}E_{ij}}.
+]</p>
+<p>İkili ROC-AUC raporlandığında pozitif sınıf tanımı belirtilmelidir. Papadopoulos ve arkadaşları, yönlendirilebilir DR'yi hafif evrenin üzerindeki olgular, başka bir ifadeyle orta NPDR ve daha ileri evreler olarak tanımlamıştır [1].</p>
+<h3>3.4. Dış doğrulama eksikliği</h3>
+<p>Aynı veri kümesinden ayrılan test bölümündeki performans, farklı veri kümeleri ve klinik ortamlardaki genellenebilirliği göstermez. Bu genellenebilirliğin değerlendirilmesi için farklı gerçek yaşam veri kümelerinde ek değerlendirme yapılmalıdır [4].</p>
+<h3>3.5. Açıklanabilirlik ve görüntü kalitesi</h3>
+<p>Attention mekanizmasına dayalı ısı haritaları, tahmine katkıda bulunan görüntü bölgelerini gösterebilir [1]. DeepDRiD çalışması, DR derecelendirmesi ve görüntü kalitesi tahmini için ayrı alt görevler tanımlamış; görüntü kalitesi değerlendirmesinin ayrıca incelenebilecek bir hedef olduğunu bildirmiştir [7].</p>
+<h3>3.6. Cihaz ve popülasyon kayması</h3>
+<p>Retina görüntülerinin çözünürlüğü, aydınlatma koşulları ve görüş noktası farklı kameralar ve çekim koşulları arasında değişebilir; görüntü artefaktları model performansını engelleyebilir [1]. FDA'nın IDx-DR kararı, sistemi Topcon TRC-NW400 ile elde edilen görüntülerle sınırlandırmış ve klinik çalışmanın hedef popülasyonunu 22 yaş ve üzerindeki, diyabet tanısı bulunan ve daha önce diyabetik retinopati tanısı almamış asemptomatik kişiler olarak tanımlamıştır [6].</p>
+<h2>4. Önerilen Sistem</h2>
+<h3>4.1. Görev ve veri kümesi</h3>
+<p>Sistem, aşağıdaki sabit sırayı kullanan beş sınıflı bir sınıflandırma görevi uygular:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Kod</th>
+<th>Sınıf</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td>No_DR</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Mild</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Moderate</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Severe</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>Proliferate_DR</td>
+</tr>
+</tbody>
+</table>
+<p>Proje README dosyasında veri kaynağı olarak Kaggle’daki <strong>Diabetic Retinopathy (Balanced)</strong> veri kümesi belirtilmektedir. Veriler sınıf klasörlerinde düzenlenmekte ve <code>ImageFolder</code> tabanlı veri yükleyiciyle okunmaktadır. README dosyası dağıtımı sınıf başına dengelenmiş olarak tanımlamaktadır. Eğitim kodu, sınıf ağırlıklarını eğitim bölümündeki sınıf frekanslarından yeniden hesaplamaktadır.</p>
+<p><code>OrderedImageFolder</code>, yapılandırma dosyasındaki sınıf sırasını kullanır. Eksik veya beklenmeyen sınıf klasörü bulunduğunda veri yükleme hata ile durur.</p>
+<h3>4.2. Hasta-bazlı veri bölme</h3>
+<p>Veri hazırlama kodu, <code>123_left.jpeg</code> ve <code>123_right.jpeg</code> biçimindeki dosya adlarından <code>123</code> hasta kimliğini çıkarır. Görüntü-hasta eşlemesi, kullanıcı tarafından sağlanan bir CSV dosyasından da alınabilir.</p>
+<p>Kimliği bulunan görüntülerde önce test bölümü, ardından kalan örneklerden doğrulama bölümü ayrılır. Bölmede <code>StratifiedGroupKFold</code> kullanılır; bu yöntem <code>ValueError</code> üretirse <code>GroupShuffleSplit</code> uygulanır. Varsayılan hedef oranlar %70 eğitim, %15 doğrulama ve %15 testtir. Kullanılan <code>split_manifest.csv</code> dosyasında eğitim, doğrulama ve test bölümleri arasında hasta kimliği kesişimi yoktur.</p>
+<p><code>split.on_missing_id: error</code> ayarı nedeniyle herhangi bir görüntünün hasta kimliği belirlenemezse işlem hata ile durur. <code>warn_fallback</code> seçeneğinde sınıf içi rastgele görüntü bölmesine geçilir ve hasta-bazlı ayrıklık uygulanmaz. Bölme işlemi <code>split_manifest.csv</code> ve <code>reproducibility.json</code> dosyalarını üretir.</p>
+<h3>4.3. Ön işleme ve veri artırma</h3>
+<p>Güncel GPU yapılandırmasında görüntülere siyah kenar kırpma ve Ben Graham yerel aydınlatma düzeltmesi uygulanır. Renkli girdiler ayrıca yeşil kanala dönüştürülür, retina alanı kırpılır, 512 × 512 piksele boyutlandırılır ve CLAHE uygulanarak üç kanallı görüntüye çevrilir.</p>
+<p>Doğrulama ve test görüntüleri ön işlemeden sonra (384\times384) piksele yeniden boyutlandırılır, tensöre çevrilir ve ImageNet kanal istatistikleriyle normalize edilir:</p>
+<p>[
+\mu=(0{,}485,0{,}456,0{,}406), \qquad
+\sigma=(0{,}229,0{,}224,0{,}225).
+]</p>
+<p>Eğitim bölümüne çevrim içi olarak şu dönüşümler uygulanır:</p>
+<ul>
+<li>Ölçek aralığı 0,85–1,00 olan rastgele yeniden boyutlandırılmış kırpma,</li>
+<li>Rastgele yatay çevirme,</li>
+<li>En fazla (15^\circ) rastgele döndürme,</li>
+<li>Parlaklık 0,2, kontrast 0,2 ve doygunluk 0,1 düzeyinde renk değişimi,</li>
+<li>ImageNet normalizasyonu.</li>
+</ul>
+<p>Kodda dikey çevirme, Mixup, CutMix veya test-zamanı artırma işlemi bulunmamaktadır.</p>
+<h3>4.4. Model ve optimizasyon</h3>
+<p>Ana model, torchvision üzerinden yüklenen ImageNet ön-eğitimli EfficientNet-B0’dır. Sınıflandırma katmanı, 0,3 olasılıklı dropout ve beş çıkışlı doğrusal katmanla değiştirilmiştir. Omurga ilk iki epoch boyunca dondurulur ve üçüncü epoch başında eğitime açılır.</p>
+<p>Optimizasyon AdamW ile gerçekleştirilir. Güncel GPU yapılandırmasındaki hiperparametreler şöyledir:</p>
+<table>
+<thead>
+<tr>
+<th>Hiperparametre</th>
+<th style="text-align: right;">Değer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Girdi boyutu</td>
+<td style="text-align: right;">384 × 384</td>
+</tr>
+<tr>
+<td>Batch büyüklüğü</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr>
+<td>Epoch üst sınırı</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr>
+<td>Öğrenme oranı</td>
+<td style="text-align: right;">0,0003</td>
+</tr>
+<tr>
+<td>Weight decay</td>
+<td style="text-align: right;">0,00001</td>
+</tr>
+<tr>
+<td>Dropout</td>
+<td style="text-align: right;">0,3</td>
+</tr>
+<tr>
+<td>Isınma süresi</td>
+<td style="text-align: right;">2 epoch</td>
+</tr>
+<tr>
+<td>Omurga dondurma süresi</td>
+<td style="text-align: right;">2 epoch</td>
+</tr>
+<tr>
+<td>Early stopping sabrı</td>
+<td style="text-align: right;">5 epoch</td>
+</tr>
+<tr>
+<td>Rastgele seed</td>
+<td style="text-align: right;">42; tekrarlar: 123 ve 456</td>
+</tr>
+</tbody>
+</table>
+<p>Kod ResNet-50 seçeneğini de destekler; güncel GPU yapılandırması EfficientNet-B0 kullanır. Eğitimde iki epoch ısınmalı cosine öğrenme oranı zamanlayıcısı ve CUDA üzerinde mixed precision kullanılır. Eğitim komutu birden fazla seed ile ardışık çalıştırmayı destekler.</p>
+<h3>4.5. Ağırlıklı kayıp</h3>
+<p>Her sınıfın eğitim bölümündeki örnek sayısı (n_c), toplam örnek sayısı (N) ve sınıf sayısı (C=5) olmak üzere sınıf ağırlığı</p>
+<p>[
+\alpha_c=\frac{N}{C\,n_c}
+]</p>
+<p>olarak hesaplanır. Eğitimde bu ağırlıkları kullanan çapraz entropi kaybı uygulanır:</p>
+<p>[
+\mathcal{L}
+=-\frac{1}{B}\sum_{i=1}^{B}
+\alpha_{y_i}\log p(y_i\mid x_i).
+]</p>
+<p>Bu mekanizma <code>use_class_weights: true</code> ayarıyla etkindir. Kod weighted sampler, focal loss veya ordinal kayıp kullanmaz.</p>
+<h3>4.6. Model seçimi ve değerlendirme</h3>
+<p>Her epoch sonunda eğitim ve doğrulama bölümleri için sınıf olasılıkları ve ölçütler hesaplanır. En iyi checkpoint, doğrulama QWK değeri yükseldiğinde kaydedilir. Beş epoch boyunca iyileşme olmazsa eğitim durdurulur. Test bölümü model veya epoch seçiminde kullanılmaz.</p>
+<p>Test hattı aşağıdaki çıktıları üretir:</p>
+<ul>
+<li>QWK,</li>
+<li>Makro-F1,</li>
+<li>Sınıf dereceleri arasındaki ortalama mutlak hata,</li>
+<li>Sınıf (\geq 2) pozitif kabul edilerek sevk edilebilir DR ROC-AUC,</li>
+<li>Çok sınıflı Brier skoru,</li>
+<li>Expected Calibration Error,</li>
+<li>Her sınıf için precision, recall, özgüllük, F1 ve one-vs-rest AUC,</li>
+<li>Sınıf bazlı CSV tablosu,</li>
+<li>Karışıklık matrisi,</li>
+<li>Sevk edilebilir DR ve sınıf bazlı ROC eğrileri,</li>
+<li>Güvenilirlik grafiği,</li>
+<li>QWK, makro-F1 ve sevk edilebilir DR ROC-AUC için hasta düzeyinde bootstrap %95 güven aralıkları.</li>
+</ul>
+<p>Bootstrap işlemi 1.000 tekrar kullanır. Değerlendirme sırasında hasta kimliği dosya adından çıkarılamazsa dosya gövdesi kimlik olarak kullanılır. Bu nedenle kimliği çıkarılamayan farklı dosya gövdeleri ayrı bootstrap birimleri olur.</p>
+<h3>4.7. Otomatik testler</h3>
+<p>Çekirdek testler aşağıdaki davranışları denetler:</p>
+<ol>
+<li>Aynı hastanın eğitim, doğrulama ve test bölümleri arasında paylaşılmaması,</li>
+<li>EyePACS biçimindeki dosya adından hasta kimliğinin çıkarılması,</li>
+<li>Kusursuz tahminlerde QWK, makro-F1 ve sevk edilebilir DR ROC-AUC değerlerinin 1 olması,</li>
+<li>Tek ikili hedef sınıfı bulunduğunda ROC-AUC’nin tanımsız olarak işaretlenmesi,</li>
+<li>Eksik hasta kimliğinde hata davranışı ve isteğe bağlı geri dönüş,</li>
+<li>Brier skoru ve kalibrasyon hatasının bilinen örneklerde beklenen değerleri üretmesi,</li>
+<li>Hasta-bootstrap çıktısının ölçüt, tahmin ve güven aralığı alanlarını içermesi.</li>
+</ol>
+<p>Bu testler sentetik girdilerle veri bölme, ölçüt hesaplama ve çıktı yapısını sınar.</p>
+<h2>5. Deney Düzeni ve Sonuçlar</h2>
+<h3>5.1. Deney protokolü</h3>
+<p>Deney, hasta bazlı %70/%15/%15 eğitim, doğrulama ve test bölmesi için seed 42 ile yürütülmüştür. Manifestte eğitim, doğrulama ve test bölümlerinde sırasıyla 24.855, 4.969 ve 4.968 görüntü bulunmaktadır. Eğitimde çevrim içi veri artırma ve sınıf ağırlıklı çapraz entropi kullanılmış, model doğrulama QWK değerine göre seçilmiştir. Test bölümünde QWK, makro-F1, derece MAE, Brier skoru, ECE ve sevk edilebilir DR ROC-AUC hesaplanmış; QWK, makro-F1 ve sevk edilebilir DR ROC-AUC için hasta düzeyinde bootstrap %95 güven aralıkları elde edilmiştir.</p>
+<h3>5.2. Veri sızıntısı analizi</h3>
+<p>Kaggle “Diabetic Retinopathy (Balanced)” hazır bölmesinin test kısmında 4.971 görüntü ve 3.374 hasta bulunmaktadır. Test hastalarının 2.822'sinin eğitim bölümünde de görüntüsü vardır. Test görüntülerinin 3.365'i <code>_aug_</code> son ekli artırma kopyasıdır. Dosya adından EyePACS hasta kimliği çıkarılarak 10.314 hasta üzerinde yeniden oluşturulan grup bölmesinde eğitim–test, eğitim–doğrulama ve doğrulama–test hasta kesişimleri sıfırdır. Yeni bölmede eğitim, doğrulama ve test kısımlarında sırasıyla 7.367, 1.472 ve 1.475 hasta bulunmaktadır.</p>
+<h3>5.3. İç test sonuçları</h3>
+<p>Model EfficientNet-B0 mimarisi, 384 px giriş, siyah kenar kırpma, Ben Graham ön işleme, karma hassasiyetli eğitim, iki epoch ısınmalı kosinüs öğrenme oranı zamanlaması ve ilk iki epoch omurga dondurma ile eğitilmiştir. Doğrulama QWK değeri dördüncü epoch'ta 0,779'a ulaşmış ve dokuzuncu epoch'ta erken durdurma gerçekleşmiştir.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Kayıp</th>
+<th style="text-align: right;">Accuracy</th>
+<th style="text-align: right;">Makro-F1</th>
+<th style="text-align: right;">QWK</th>
+<th style="text-align: right;">Grade-MAE</th>
+<th style="text-align: right;">Sevk edilebilir DR ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EfficientNet-B0</td>
+<td>Sınıf ağırlıklı çapraz entropi</td>
+<td style="text-align: right;">0,604</td>
+<td style="text-align: right;">0,603 (0,572–0,633)</td>
+<td style="text-align: right;">0,777 (0,745–0,806)</td>
+<td style="text-align: right;">0,563</td>
+<td style="text-align: right;">0,908 (0,890–0,924)</td>
+</tr>
+</tbody>
+</table>
+<p>Brier skoru 0,534, ECE 0,066'dır.</p>
+<table>
+<thead>
+<tr>
+<th>Sınıf</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">Özgüllük</th>
+<th style="text-align: right;">F1</th>
+<th style="text-align: right;">One-vs-rest AUC</th>
+<th style="text-align: right;">Destek</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No_DR</td>
+<td style="text-align: right;">0,531</td>
+<td style="text-align: right;">0,743</td>
+<td style="text-align: right;">0,835</td>
+<td style="text-align: right;">0,619</td>
+<td style="text-align: right;">0,893</td>
+<td style="text-align: right;">1000</td>
+</tr>
+<tr>
+<td>Mild</td>
+<td style="text-align: right;">0,559</td>
+<td style="text-align: right;">0,492</td>
+<td style="text-align: right;">0,906</td>
+<td style="text-align: right;">0,524</td>
+<td style="text-align: right;">0,844</td>
+<td style="text-align: right;">971</td>
+</tr>
+<tr>
+<td>Moderate</td>
+<td style="text-align: right;">0,523</td>
+<td style="text-align: right;">0,467</td>
+<td style="text-align: right;">0,893</td>
+<td style="text-align: right;">0,493</td>
+<td style="text-align: right;">0,828</td>
+<td style="text-align: right;">1000</td>
+</tr>
+<tr>
+<td>Severe</td>
+<td style="text-align: right;">0,674</td>
+<td style="text-align: right;">0,612</td>
+<td style="text-align: right;">0,925</td>
+<td style="text-align: right;">0,641</td>
+<td style="text-align: right;">0,883</td>
+<td style="text-align: right;">999</td>
+</tr>
+<tr>
+<td>Proliferate_DR</td>
+<td style="text-align: right;">0,770</td>
+<td style="text-align: right;">0,705</td>
+<td style="text-align: right;">0,947</td>
+<td style="text-align: right;">0,736</td>
+<td style="text-align: right;">0,933</td>
+<td style="text-align: right;">998</td>
+</tr>
+</tbody>
+</table>
+<p>Mild ve Moderate sınıflarının F1 değerleri sırasıyla 0,524 ve 0,493'tür. Test manifestinde <code>_aug_</code> son ekli görüntüler bulunmaktadır. Güven aralıkları hasta düzeyinde bootstrap ile hesaplanmıştır.</p>
+<figure><img src="sekiller/confusion_matrix.png" alt="Şekil 1. İç test karışıklık matrisi"><figcaption>Şekil 1. İç test karışıklık matrisi</figcaption></figure>
+<figure><img src="sekiller/roc_referable.png" alt="Şekil 2. İç test sevk edilebilir DR ROC eğrisi"><figcaption>Şekil 2. İç test sevk edilebilir DR ROC eğrisi</figcaption></figure>
+<figure><img src="sekiller/reliability.png" alt="Şekil 3. İç test güvenilirlik grafiği"><figcaption>Şekil 3. İç test güvenilirlik grafiği</figcaption></figure>
+<h3>5.4. Dış doğrulama (APTOS 2019)</h3>
+<p>Dış değerlendirme 3.662 etiketli görüntü üzerinde yapılmıştır; sınıf dağılımı 1.805/370/999/193/295'tir. İki girdi koşulu değerlendirilmiştir: ham görüntüler ve yeşil kanal çıkarma, retina kırpma, 512 px yeniden boyutlandırma ve CLAHE işlemleriyle biçim uyumu uygulanmış görüntüler. Biçim uyumu işlemi, kaynak verinin üretim sürecinin tahmini olarak uygulanmıştır.</p>
+<table>
+<thead>
+<tr>
+<th>Koşul</th>
+<th style="text-align: right;">QWK</th>
+<th style="text-align: right;">Makro-F1</th>
+<th style="text-align: right;">Grade-MAE</th>
+<th style="text-align: right;">Sevk edilebilir DR ROC-AUC</th>
+<th style="text-align: right;">ECE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ham</td>
+<td style="text-align: right;">−0,174</td>
+<td style="text-align: right;">0,146</td>
+<td style="text-align: right;">1,379</td>
+<td style="text-align: right;">0,539</td>
+<td style="text-align: right;">0,215</td>
+</tr>
+<tr>
+<td>Biçim uyumlu</td>
+<td style="text-align: right;">0,837</td>
+<td style="text-align: right;">0,402</td>
+<td style="text-align: right;">0,432</td>
+<td style="text-align: right;">0,958</td>
+<td style="text-align: right;">0,114</td>
+</tr>
+</tbody>
+</table>
+<p>Biçim uyumlu koşulda Mild sınıfı için doğru tahmin sayısı sıfırdır. Gerçek Mild görüntülerin 219'u Moderate, 83'ü Severe olarak; gerçek Moderate görüntülerin 633'ü Severe olarak tahmin edilmiştir.</p>
+<figure><img src="sekiller/aptos_uyum.png" alt="Şekil 4. Ham ve biçim uyumlu APTOS sonuçları"><figcaption>Şekil 4. Ham ve biçim uyumlu APTOS sonuçları</figcaption></figure>
+<figure><img src="sekiller/aptos_cm.png" alt="Şekil 5. Biçim uyumlu APTOS karışıklık matrisi"><figcaption>Şekil 5. Biçim uyumlu APTOS karışıklık matrisi</figcaption></figure>
+<h3>5.5. Çoklu seed sonuçları</h3>
+<p>Seed 42, 123 ve 456 için elde edilen iç test ve biçim uyumlu APTOS ölçümleri aşağıda verilmiştir. Ortalama ve standart sapma üç seed üzerinden hesaplanmıştır.</p>
+<table>
+<thead>
+<tr>
+<th>Ölçüt</th>
+<th style="text-align: right;">Seed 42</th>
+<th style="text-align: right;">Seed 123</th>
+<th style="text-align: right;">Seed 456</th>
+<th style="text-align: right;">Ortalama ± SS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test QWK</td>
+<td style="text-align: right;">0,777</td>
+<td style="text-align: right;">0,793</td>
+<td style="text-align: right;">0,795</td>
+<td style="text-align: right;">0,788 ± 0,010</td>
+</tr>
+<tr>
+<td>Test makro-F1</td>
+<td style="text-align: right;">0,603</td>
+<td style="text-align: right;">0,604</td>
+<td style="text-align: right;">0,600</td>
+<td style="text-align: right;">0,602 ± 0,002</td>
+</tr>
+<tr>
+<td>Test sevk edilebilir DR AUC</td>
+<td style="text-align: right;">0,908</td>
+<td style="text-align: right;">0,918</td>
+<td style="text-align: right;">0,913</td>
+<td style="text-align: right;">0,913 ± 0,005</td>
+</tr>
+<tr>
+<td>Test ECE</td>
+<td style="text-align: right;">0,066</td>
+<td style="text-align: right;">0,139</td>
+<td style="text-align: right;">0,066</td>
+<td style="text-align: right;">0,090 ± 0,042</td>
+</tr>
+<tr>
+<td>APTOS QWK (uyumlu)</td>
+<td style="text-align: right;">0,837</td>
+<td style="text-align: right;">0,843</td>
+<td style="text-align: right;">0,843</td>
+<td style="text-align: right;">0,841 ± 0,004</td>
+</tr>
+<tr>
+<td>APTOS makro-F1</td>
+<td style="text-align: right;">0,402</td>
+<td style="text-align: right;">0,470</td>
+<td style="text-align: right;">0,475</td>
+<td style="text-align: right;">0,449 ± 0,041</td>
+</tr>
+<tr>
+<td>APTOS sevk edilebilir DR AUC</td>
+<td style="text-align: right;">0,958</td>
+<td style="text-align: right;">0,962</td>
+<td style="text-align: right;">0,967</td>
+<td style="text-align: right;">0,962 ± 0,004</td>
+</tr>
+</tbody>
+</table>
+<p>Test QWK değerleri 0,777–0,795, test sevk edilebilir DR AUC değerleri 0,908–0,918 ve test ECE değerleri 0,066–0,139 aralığındadır. Bölme betiği sınıf klasörlerindeki dosyaları sıralı olarak listeler ve bölme <code>configs/split_manifest.csv</code> dosyasında kayıtlıdır.</p>
+<figure><img src="sekiller/coklu_seed.png" alt="Şekil 6. Üç seed için iç test ve APTOS ölçümleri"><figcaption>Şekil 6. Üç seed için iç test ve APTOS ölçümleri</figcaption></figure>
+<h2>6. Sınırlamalar ve Gelecek Çalışmalar</h2>
+<p>Hasta kimliği, dosya adındaki sol veya sağ göz belirtecinden önce gelen bölümden çıkarılmaktadır. Yapılandırma, hasta kimliği çıkarılamadığında veri bölme işlemini hatayla durdurmaktadır. Bölme kaydı; dosya yolu, hasta kimliği, etiket ve veri bölümünü içermektedir.</p>
+<p>Model 384×384 piksel girdi kullanmaktadır. Ön işleme hattında siyah kenar kırpma ve Ben Graham yerel aydınlatma düzeltmesi etkindir. Kodda ayrıca CLAHE işlemi bulunmakta; renkli girdilerin uyumlandırılmasında yeşil kanal, retina kırpma, 512×512 yeniden boyutlandırma ve CLAHE uygulanmaktadır.</p>
+<p>Test değerlendirmesi 42, 123 ve 456 seed'leri için kaydedilmiştir. Bu sırada QWK değerleri 0,777, 0,793 ve 0,795; makro F1 değerleri 0,603, 0,604 ve 0,600; referans verilebilir diyabetik retinopati ROC-AUC değerleri 0,908, 0,918 ve 0,913'tür.</p>
+<p>Sınıflandırıcı beş çıkış üretmekte ve sınıf ağırlıklı çapraz entropi kaybıyla eğitilmektedir. Kodda ordinal regresyon, CORAL veya derece uzaklığına dayalı bir kayıp uygulanmamıştır.</p>
+<p>Model seçiminde kullanılmayan APTOS verileriyle dış değerlendirme yapılmıştır. Uyumlandırılmış APTOS girdilerinde 42, 123 ve 456 seed'leri için QWK 0,837, 0,843 ve 0,843; makro F1 0,402, 0,470 ve 0,475; referans verilebilir diyabetik retinopati ROC-AUC 0,958, 0,962 ve 0,967'dir. Seed 42 için ham APTOS girdilerinde aynı ölçütler sırasıyla -0,174, 0,146 ve 0,539'dur. Mevcut çıktılar cihaz, merkez, görüntü kalitesi veya demografik alt gruplara göre ayrıştırılmamıştır.</p>
+<p>Kodda derecelendirilebilir ve derecelendirilemez görüntüleri ayıran bir kalite sınıflandırıcısı bulunmamaktadır. Buna karşılık, bir model kontrol noktası ve fundus görüntüsünden Grad-CAM katmanı üreten bir uygulama bulunmaktadır; Integrated Gradients uygulaması yoktur.</p>
+<p>Mevcut proje çıktıları retrospektif görüntü sınıflandırma sonuçlarıdır. FDA belgesinde retinal tanı yazılımı için klinik performansın beklenen kullanım koşullarında ve farklı görüntü edinim cihazlarından kaynaklanan değişkenlik bakımından değerlendirilmesi istenmektedir [6].</p>
+<h2>7. Sonuç</h2>
+<p>Bu çalışmada fundus fotoğraflarından beş sınıflı diyabetik retinopati derecelendirmesi için EfficientNet-B0 tabanlı bir araştırma hattı uygulanmıştır. Hat, yapılandırmada tanımlanan klinik sınıf sırasını korumakta; hasta bazlı grup bölmesi kullanmakta ve hasta kimliği çıkarılamadığında işlemi hata vererek durdurmaktadır. Eğitimde sınıf ağırlıklı çapraz entropi kaybı kullanılmakta ve checkpoint doğrulama QWK değerine göre seçilmektedir. Test hattı QWK, makro-F1, derece MAE, sevk edilebilir diyabetik retinopati ROC-AUC, Brier skoru, beklenen kalibrasyon hatası, sınıf bazlı ölçütler ve hasta düzeyinde bootstrap güven aralıkları üretmektedir.</p>
+<p>Test kümesi ve APTOS dış değerlendirmesi için elde edilen ölçümler aşağıda verilmiştir. APTOS tohum 42 değerlendirmesinde uyumlu ve ham sonuçlar ayrı olarak raporlanmıştır.</p>
+<table>
+<thead>
+<tr>
+<th>Değerlendirme</th>
+<th style="text-align: right;">QWK</th>
+<th style="text-align: right;">Makro-F1</th>
+<th style="text-align: right;">Derece MAE</th>
+<th style="text-align: right;">Brier</th>
+<th style="text-align: right;">ECE</th>
+<th style="text-align: right;">Sevk edilebilir DR ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test, tohum 42</td>
+<td style="text-align: right;">0,777</td>
+<td style="text-align: right;">0,603</td>
+<td style="text-align: right;">0,563</td>
+<td style="text-align: right;">0,534</td>
+<td style="text-align: right;">0,066</td>
+<td style="text-align: right;">0,908</td>
+</tr>
+<tr>
+<td>Test, tohum 123</td>
+<td style="text-align: right;">0,793</td>
+<td style="text-align: right;">0,604</td>
+<td style="text-align: right;">0,533</td>
+<td style="text-align: right;">0,540</td>
+<td style="text-align: right;">0,139</td>
+<td style="text-align: right;">0,918</td>
+</tr>
+<tr>
+<td>Test, tohum 456</td>
+<td style="text-align: right;">0,795</td>
+<td style="text-align: right;">0,600</td>
+<td style="text-align: right;">0,538</td>
+<td style="text-align: right;">0,532</td>
+<td style="text-align: right;">0,066</td>
+<td style="text-align: right;">0,913</td>
+</tr>
+<tr>
+<td>APTOS uyumlu, tohum 42</td>
+<td style="text-align: right;">0,837</td>
+<td style="text-align: right;">0,402</td>
+<td style="text-align: right;">0,432</td>
+<td style="text-align: right;">0,569</td>
+<td style="text-align: right;">0,114</td>
+<td style="text-align: right;">0,958</td>
+</tr>
+<tr>
+<td>APTOS, tohum 123</td>
+<td style="text-align: right;">0,843</td>
+<td style="text-align: right;">0,470</td>
+<td style="text-align: right;">0,378</td>
+<td style="text-align: right;">0,484</td>
+<td style="text-align: right;">0,068</td>
+<td style="text-align: right;">0,962</td>
+</tr>
+<tr>
+<td>APTOS, tohum 456</td>
+<td style="text-align: right;">0,843</td>
+<td style="text-align: right;">0,475</td>
+<td style="text-align: right;">0,357</td>
+<td style="text-align: right;">0,405</td>
+<td style="text-align: right;">0,094</td>
+<td style="text-align: right;">0,967</td>
+</tr>
+<tr>
+<td>APTOS ham, tohum 42</td>
+<td style="text-align: right;">-0,174</td>
+<td style="text-align: right;">0,146</td>
+<td style="text-align: right;">1,379</td>
+<td style="text-align: right;">0,858</td>
+<td style="text-align: right;">0,215</td>
+<td style="text-align: right;">0,539</td>
+</tr>
+</tbody>
+</table>
+<h2>Kaynaklar</h2>
+<p>[1] Papadopoulos, A., Topouzis, F., &amp; Delopoulos, A. (2021). An interpretable multiple-instance approach for the detection of referable diabetic retinopathy in fundus images. <em>Scientific Reports, 11</em>, 14326. DOI: 10.1038/s41598-021-93632-8.</p>
+<p>[2] Gulshan, V., Peng, L., Coram, M., Stumpe, M. C., Wu, D., Narayanaswamy, A., Venugopalan, S., Widner, K., Madams, T., Cuadros, J., Kim, R., Raman, R., Nelson, P. C., Mega, J. L., &amp; Webster, D. R. (2016). Development and validation of a deep learning algorithm for detection of diabetic retinopathy in retinal fundus photographs. <em>JAMA, 316</em>(22), 2402–2410. DOI: 10.1001/jama.2016.17216.</p>
+<p>[3] Rasta, S. H., Partovi, M. E., Seyedarabi, H., &amp; Javadzadeh, A. (2015). A comparative study on preprocessing techniques in diabetic retinopathy retinal images: Illumination correction and contrast enhancement. <em>Journal of Medical Signals and Sensors, 5</em>(1), 40–48.</p>
+<p>[4] Chilukoti, S. V., Shan, L., Tida, V. S., Maida, A. S., &amp; Hei, X. (2024). A reliable diabetic retinopathy grading via transfer learning and ensemble learning with quadratic weighted kappa metric. <em>BMC Medical Informatics and Decision Making, 24</em>, 37. DOI: 10.1186/s12911-024-02446-x.</p>
+<p>[5] Yan, X., Lei, S., Hu, L., Qin, M., &amp; Wu, N. (2026). Diagnostic accuracy and clinical performance of deep learning models for grading diabetic retinopathy: A systematic review and meta-analysis. <em>Frontiers in Endocrinology, 17</em>, 1853785. DOI: 10.3389/fendo.2026.1853785.</p>
+<p>[6] U.S. Food and Drug Administration. (2018). <em>De Novo classification request for IDx-DR: DEN180001</em>. FDA.</p>
+<p>[7] Liu, R., Wang, X., Wu, Q., Dai, L., Fang, X., Yan, T., et al. (2022). DeepDRiD: Diabetic retinopathy-Grading and image quality estimation challenge. <em>Patterns, 3</em>(6), 100512. DOI: 10.1016/j.patter.2022.100512.</p></body></html>
