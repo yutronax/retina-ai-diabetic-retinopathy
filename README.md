@@ -53,6 +53,11 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+## Makale
+
+- [Makale (PDF)](arastirma/makale.pdf)
+- [Makale metni (Markdown)](arastirma/makale_dogrulanmis.md)
+
 ## Kullanım
 
 ```bash
@@ -69,6 +74,9 @@ python -m src.evaluate --data-dir data/splits --checkpoint outputs/checkpoints/b
 python -m src.predict --image path/to/image.jpg --checkpoint outputs/checkpoints/best_model.pt
 ```
 
+Eğitim yapmadan depodaki hazır ağırlıkları kullanmak için komutlarda checkpoint yolunu
+`models/best_model.pt` olarak verin.
+
 ## Proje Yapısı
 
 ```
@@ -82,8 +90,10 @@ src/
   utils.py            # ortak yardımcı fonksiyonlar (seed, config yükleme, metrikler)
 configs/
   config.yaml         # eğitim hiperparametreleri
+models/
+  best_model.pt       # depoda paylaşılan eğitilmiş model
 outputs/
-  checkpoints/        # eğitilmiş model ağırlıkları (git'e dahil değil)
+  checkpoints/        # yerel eğitim çıktıları (git'e dahil değil)
   logs/                # eğitim logları / metrikler (git'e dahil değil)
 ```
 
