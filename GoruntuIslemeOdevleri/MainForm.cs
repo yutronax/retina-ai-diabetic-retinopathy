@@ -4,7 +4,7 @@ namespace GoruntuIslemeOdevleri;
 
 /// <summary>
 /// Ana pencere: menü çubuğu, solda modül listesi, ortada etkin modül, altta durum çubuğu.
-/// Kısayollar: Ctrl+1…7 modül değiştirir, F1 rehber panelini açar/kapatır.
+/// Kısayollar: Ctrl+1…8 modül değiştirir, F1 rehber panelini açar/kapatır.
 /// </summary>
 internal sealed class MainForm : Form
 {
@@ -35,6 +35,7 @@ internal sealed class MainForm : Form
             ("", "Bozuk Para", "Ödev 4 · tutar", new CoinPage()),
             ("", "Uydu Alanı", "Ödev 5 · alan/çevre", new LakePage()),
             ("", "Eşikleme", "Araştırma", new ThresholdResearchPage()),
+            ("", "Diyabetik Retinopati", "Yapay zekâ · dereceleme", new RetinopathyPage()),
         ];
 
         // --- Menü çubuğu ---
@@ -152,6 +153,7 @@ internal sealed class NavList : Control
         Cursor = Cursors.Hand;
     }
 
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public int SelectedIndex
     {
         get => _selected;
@@ -199,7 +201,7 @@ internal sealed class NavList : Control
             }
         }
         using var foot = new Font("Segoe UI", 8f);
-        TextRenderer.DrawText(g, "Ctrl+1…7 modül · F1 rehber", foot, new System.Drawing.Point(16, Height - 26), Theme.Muted);
+        TextRenderer.DrawText(g, $"Ctrl+1…{Math.Min(9, _items.Length)} modül · F1 rehber", foot, new System.Drawing.Point(16, Height - 26), Theme.Muted);
     }
 
     protected override void OnResize(EventArgs e) { base.OnResize(e); Invalidate(); }

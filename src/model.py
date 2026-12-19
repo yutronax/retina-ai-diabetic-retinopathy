@@ -13,6 +13,16 @@ def build_model(arch: str, num_classes: int, pretrained: bool = True, dropout: f
         )
         return model
 
+    if arch == "efficientnet_b3":
+        weights = models.EfficientNet_B3_Weights.DEFAULT if pretrained else None
+        model = models.efficientnet_b3(weights=weights)
+        in_features = model.classifier[1].in_features
+        model.classifier = nn.Sequential(
+            nn.Dropout(p=dropout, inplace=True),
+            nn.Linear(in_features, num_classes),
+        )
+        return model
+
     if arch == "resnet50":
         weights = models.ResNet50_Weights.DEFAULT if pretrained else None
         model = models.resnet50(weights=weights)

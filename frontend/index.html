@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RETINA-AI · Diyabetik Retinopati Analizi</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1c2430;
+      --muted: #637083;
+      --border: #dde3ea;
+      --accent: #2f6fde;
+      --accent-dark: #2459b5;
+      --c0: #2e9e5b;  /* No_DR */
+      --c1: #8bb836;  /* Mild */
+      --c2: #e0a526;  /* Moderate */
+      --c3: #e0702a;  /* Severe */
+      --c4: #cf3434;  /* Proliferate_DR */
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 20px; margin: 0; }
+    header p { margin: 0; color: var(--muted); font-size: 14px; }
+    .badge {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fff3d6;
+      color: #8a5a00;
+      border: 1px solid #f0d89a;
+    }
+    main {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { font-size: 16px; margin: 0 0 14px; }
+
+    #dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      overflow: hidden;
+      position: relative;
+    }
+    #dropzone:hover, #dropzone.drag { border-color: var(--accent); background: #f0f5ff; }
+    #dropzone img {
+      max-width: 100%;
+      max-height: 360px;
+      display: block;
+      border-radius: 6px;
+    }
+    #dropzone .hint strong { color: var(--accent); }
+    #fileName { font-size: 13px; color: var(--muted); margin-top: 8px; min-height: 20px; word-break: break-all; }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    button {
+      font: inherit;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 10px 18px;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    #analyzeBtn { background: var(--accent); color: #fff; flex: 1; }
+    #analyzeBtn:hover:not(:disabled) { background: var(--accent-dark); }
+    #analyzeBtn:disabled { background: #a9bde3; cursor: not-allowed; }
+    #resetBtn { background: #fff; border-color: var(--border); color: var(--text); }
+    #resetBtn:hover { background: #f3f5f8; }
+
+    /* Sonuç */
+    #empty { color: var(--muted); text-align: center; padding: 60px 10px; }
+    #loading { display: none; text-align: center; padding: 60px 10px; color: var(--muted); }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #result { display: none; }
+    .verdict {
+      border-radius: 10px;
+      padding: 16px;
+      color: #fff;
+      margin-bottom: 18px;
+    }
+    .verdict .label { font-size: 13px; opacity: .9; }
+    .verdict .cls { font-size: 26px; font-weight: 700; }
+    .verdict .conf { font-size: 14px; }
+    .bars { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 54px; align-items: center; gap: 10px; font-size: 14px; }
+    .bar-track { background: #eef1f5; border-radius: 6px; height: 14px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; width: 0; transition: width .6s ease; }
+    .bar-row .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .bar-row.top { font-weight: 700; }
+    .bar-row.top .pct { color: var(--text); }
+    .scale {
+      display: flex;
+      margin-top: 20px;
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 11px;
+      text-align: center;
+      color: #fff;
+      font-weight: 600;
+    }
+    .scale div { flex: 1; padding: 4px 2px; opacity: .35; }
+    .scale div.active { opacity: 1; }
+    #error { display: none; color: var(--c4); background: #fdecec; border: 1px solid #f3c2c2; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+
+    footer {
+      max-width: 1000px;
+      margin: 0 auto 32px;
+      padding: 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>RETINA-AI</h1>
+      <p>Göz dibi fotoğrafından diyabetik retinopati derecelendirme</p>
+    </div>
+    <span class="badge" id="modeBadge">MOCK MOD · Tahminler sahte</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Fundus fotoğrafı yükle</h2>
+      <div id="dropzone" tabindex="0" role="button" aria-label="Fotoğraf seç veya sürükle">
+        <div class="hint">
+          <p><strong>Tıkla</strong> ya da fotoğrafı buraya sürükle</p>
+          <p style="font-size:13px">JPG / PNG</p>
+        </div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden />
+      <div id="fileName"></div>
+      <div class="actions">
+        <button id="analyzeBtn" disabled>Analiz Et</button>
+        <button id="resetBtn">Temizle</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Sonuç</h2>
+      <div id="empty">Sonuç burada görünecek.<br />Önce bir fotoğraf yükleyip “Analiz Et”e bas.</div>
+      <div id="loading"><div class="spinner"></div>Görüntü analiz ediliyor…</div>
+      <div id="error"></div>
+      <div id="result">
+        <div class="verdict" id="verdict">
+          <div class="label">Tahmin edilen derece</div>
+          <div class="cls" id="verdictClass"></div>
+          <div class="conf" id="verdictConf"></div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <div class="scale" id="scale"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+
+  </footer>
+
+  <script>
+    // ---- Ayarlar ----------------------------------------------------------
+    // Sayfa backend üzerinden açıldıysa (python -m src.api → http://localhost:8000) gerçek model kullanılır.
+    // Dosya çift tıklanarak (file://) açıldıysa sahte (mock) tahmin üretilir.
+    const API_URL = location.protocol.startsWith("http") ? "/predict" : "";
+
+    // Sınıf isimleri ve sırası modelle birebir aynı olmalı (configs/config.yaml).
+    const CLASSES = [
+      { key: "No_DR",          tr: "DR yok",      color: "var(--c0)" },
+      { key: "Mild",           tr: "Hafif",       color: "var(--c1)" },
+      { key: "Moderate",       tr: "Orta",        color: "var(--c2)" },
+      { key: "Severe",         tr: "Şiddetli",    color: "var(--c3)" },
+      { key: "Proliferate_DR", tr: "Proliferatif", color: "var(--c4)" },
+    ];
+
+    // ---- Tahmin -----------------------------------------------------------
+    // Backend'in döneceği format:
+    // { prediction: "Moderate", confidence: 0.82,
+    //   probabilities: { No_DR: 0.05, Mild: 0.08, Moderate: 0.82, Severe: 0.03, Proliferate_DR: 0.02 } }
+    async function predict(file) {
+      if (API_URL) {
+        const form = new FormData();
+        form.append("file", file);
+        const res = await fetch(API_URL, { method: "POST", body: form });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.detail || `Sunucu hatası: ${res.status}`);
+        }
+        return res.json();
+      }
+      return mockPredict();
+    }
+
+    function mockPredict() {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          const top = Math.floor(Math.random() * CLASSES.length);
+          const raw = CLASSES.map((_, i) => (i === top ? 3 + Math.random() * 5 : Math.random()));
+          const sum = raw.reduce((a, b) => a + b, 0);
+          const probabilities = {};
+          CLASSES.forEach((c, i) => { probabilities[c.key] = raw[i] / sum; });
+          resolve({
+            prediction: CLASSES[top].key,
+            confidence: probabilities[CLASSES[top].key],
+            probabilities,
+          });
+        }, 900 + Math.random() * 700);
+      });
+    }
+
+    // ---- Arayüz -----------------------------------------------------------
+    const $ = id => document.getElementById(id);
+    const dropzone = $("dropzone");
+    const fileInput = $("fileInput");
+    const analyzeBtn = $("analyzeBtn");
+    const hintHTML = dropzone.innerHTML;
+    let currentFile = null;
+
+    if (API_URL) $("modeBadge").style.display = "none";
+
+    function show(state) {
+      $("empty").style.display   = state === "empty"   ? "block" : "none";
+      $("loading").style.display = state === "loading" ? "block" : "none";
+      $("result").style.display  = state === "result"  ? "block" : "none";
+      $("error").style.display   = state === "error"   ? "block" : "none";
+    }
+
+    function setFile(file) {
+      if (!file || !file.type.startsWith("image/")) {
+        $("error").textContent = "Lütfen bir görüntü dosyası seçin.";
+        show("error");
+        return;
+      }
+      currentFile = file;
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = "Yüklenen fundus fotoğrafı";
+      dropzone.innerHTML = "";
+      dropzone.appendChild(img);
+      $("fileName").textContent = file.name;
+      analyzeBtn.disabled = false;
+      show("empty");
+    }
+
+    function reset() {
+      currentFile = null;
+      fileInput.value = "";
+      dropzone.innerHTML = hintHTML;
+      $("fileName").textContent = "";
+      analyzeBtn.disabled = true;
+      show("empty");
+    }
+
+    function renderResult(data) {
+      const idx = CLASSES.findIndex(c => c.key === data.prediction);
+      const cls = CLASSES[idx];
+
+      $("verdict").style.background = cls.color;
+      $("verdictClass").textContent = `${cls.tr} (${cls.key})`;
+      $("verdictConf").textContent = `Güven: %${(data.confidence * 100).toFixed(1)}`;
+
+      const bars = $("bars");
+      bars.innerHTML = "";
+      CLASSES.forEach(c => {
+        const p = data.probabilities[c.key] ?? 0;
+        const row = document.createElement("div");
+        row.className = "bar-row" + (c.key === data.prediction ? " top" : "");
+        row.innerHTML = `
+          <span>${c.tr}</span>
+          <div class="bar-track"><div class="bar-fill" style="background:${c.color}"></div></div>
+          <span class="pct">%${(p * 100).toFixed(1)}</span>`;
+        bars.appendChild(row);
+        requestAnimationFrame(() => { row.querySelector(".bar-fill").style.width = `${p * 100}%`; });
+      });
+
+      $("scale").innerHTML = CLASSES.map((c, i) =>
+        `<div class="${i === idx ? "active" : ""}" style="background:${c.color}">${i}</div>`
+      ).join("");
+
+      show("result");
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+    fileInput.addEventListener("change", () => setFile(fileInput.files[0]));
+    ["dragenter", "dragover"].forEach(ev => dropzone.addEventListener(ev, e => {
+      e.preventDefault(); dropzone.classList.add("drag");
+    }));
+    ["dragleave", "drop"].forEach(ev => dropzone.addEventListener(ev, e => {
+      e.preventDefault(); dropzone.classList.remove("drag");
+    }));
+    dropzone.addEventListener("drop", e => setFile(e.dataTransfer.files[0]));
+    $("resetBtn").addEventListener("click", reset);
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!currentFile) return;
+      analyzeBtn.disabled = true;
+      show("loading");
+      try {
+        renderResult(await predict(currentFile));
+      } catch (err) {
+        $("error").textContent = err.message || "Bir hata oluştu.";
+        show("error");
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -21,10 +21,10 @@ def main() -> None:
     parser.add_argument("--config", default="configs/config.yaml")
     args = parser.parse_args()
 
-    cfg = load_config(args.config)
     device = get_device()
 
     checkpoint = torch.load(args.checkpoint, map_location=device)
+    cfg = checkpoint["config"] if "config" in checkpoint else load_config(args.config)
     classes = checkpoint["classes"]
 
     model = build_model(cfg["model"]["arch"], cfg["data"]["num_classes"], pretrained=False)
@@ -32,7 +32,9 @@ def main() -> None:
     model.to(device)
     model.eval()
 
-    transform = build_transforms(cfg["data"]["image_size"], train=False)
+    transform = build_transforms(
+        cfg["data"]["image_size"], train=False, preprocess_config=cfg.get("preprocess")
+    )
     image = Image.open(args.image).convert("RGB")
     tensor = transform(image).unsqueeze(0).to(device)
 
