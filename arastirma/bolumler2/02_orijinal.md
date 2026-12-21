@@ -1,0 +1,8 @@
+## 1. Giriş
+
+Uluslararası klinik DR sınıflaması, hastalığı görünür retinopati olmaması, hafif, orta ve şiddetli non-proliferatif DR ile proliferatif DR düzeylerinde tanımlar [1]. Otomatik fundus analizi bu dereceleri doğrudan tahmin etmek ya da orta ve üzeri dereceleri “sevk edilebilir DR” olarak ikili biçimde saptamak üzere kurulabilir [2].
+
+Gulshan ve arkadaşları 128.175 retinal görüntüyle geliştirdikleri derin evrişimli ağı EyePACS-1'de 9.963 görüntü/4.997 hasta ve Messidor-2'de 1.748 görüntü/874 hasta üzerinde doğrulamış; sevk edilebilir DR için ROC-AUC değerlerini sırasıyla 0,991 ve 0,990 bildirmiştir [2]. Yüksek özgüllük çalışma noktasında EyePACS-1 için duyarlılık/özgüllük %90,3/%98,1, Messidor-2 için %87,0/%98,5; yüksek duyarlılık çalışma noktasında aynı değerler sırasıyla %97,5/%93,4 ve %96,1/%93,9'dur [2]. Abràmoff ve arkadaşlarının birinci basamakta yürüttüğü 900 katılımcılı pivotal çalışmada analiz edilebilen 819 katılımcı için duyarlılık %87,2, özgüllük %90,7 ve görüntülenebilirlik %96,1 bulunmuştur [3].
+
+Bu çalışma ikili tarama görevinden farklı olarak beş dereceli sınıflandırmayı uygular; ana sonlanım ölçütü sınıflar arasındaki ordinal uzaklığı hesaba katan karesel ağırlıklı kappa (QWK), ikincil ölçütler makro-F1, derece ortalama mutlak hatası, sevk edilebilir DR ROC-AUC, çok sınıflı Brier skoru ve beklenen kalibrasyon hatasıdır (`retina-ai-v2/src/utils.py`). Deney tasarımı hasta ayrıklığı, dış veri değerlendirmesi, çoklu seed tekrarı, topluluk, TTA, doğrulamada öğrenilen ordinal eşikler ve ONNX dışa aktarmayı tek bir yeniden üretilebilir hat içinde birleştirir (`retina-ai-v2/src/prepare_data.py`; `retina-ai-v2/src/external_eval.py`; `retina-ai-v2/src/ensemble.py`; `retina-ai-v2/src/export_onnx.py`).
+

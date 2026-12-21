@@ -1,0 +1,3 @@
+#!/bin/sh
+# Dış repoda proje testi yok (testler retina-ai-v2 ayrı deposunda).
+exit 0
