@@ -1,0 +1,35 @@
+seed: 42
+split:
+  on_missing_id: error
+data:
+  image_size: 448
+  num_classes: 5
+  class_names: ["No_DR", "Mild", "Moderate", "Severe", "Proliferate_DR"]
+  batch_size: 16
+  num_workers: 4
+preprocess:
+  crop: true
+  method: ben_graham
+  crop_threshold: 10
+  ben_graham_sigma: 10.0
+model:
+  arch: efficientnet_b3
+  pretrained: true
+  dropout: 0.4
+train:
+  selection_metric: qwk
+  epochs: 20
+  lr: 0.0002
+  weight_decay: 0.0001
+  patience: 4
+  use_class_weights: true
+  ordinal_weight: 1.0
+  scheduler: true
+  warmup_epochs: 1
+  freeze_backbone_epochs: 1
+  amp: true
+  checkpoint_dir: outputs/checkpoints_b3
+  log_dir: outputs/logs_b3
+evaluate:
+  n_boot: 1000
+  ece_bins: 15

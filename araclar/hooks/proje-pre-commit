@@ -1,0 +1,10 @@
+#!/bin/sh
+# Proje testleri (tests/). Python sırası: $PYTHON > çalışan .venv > ~/venvs/retina > python.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+[ -d tests ] || exit 0
+for p in "$PYTHON" .venv/Scripts/python.exe .venv/bin/python "$HOME/venvs/retina/Scripts/python.exe" python; do
+  [ -n "$p" ] || continue
+  if "$p" -c "import pytest" >/dev/null 2>&1; then PY="$p"; break; fi
+done
+[ -n "$PY" ] || { echo "proje-pre-commit: pytest kurulu Python bulunamadı" >&2; exit 1; }
+"$PY" -m pytest -q tests || { echo "proje-pre-commit: testler başarısız" >&2; exit 1; }

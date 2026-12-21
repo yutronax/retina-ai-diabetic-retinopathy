@@ -25,3 +25,9 @@ GoruntuIslemeOdevleri/sunum/sonuclar/*
 GoruntuIslemeOdevleri/sunum/sonuclar_once/*
 !GoruntuIslemeOdevleri/sunum/sonuclar/results.json
 !GoruntuIslemeOdevleri/sunum/sonuclar_once/results.json
+GoruntuIslemeOdevleri/model/
+
+arastirma/kaynaklar/
+
+# Kaggle veri seti arşivi (2 GB)
+archive.zip

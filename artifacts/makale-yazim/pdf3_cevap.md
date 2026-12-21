@@ -1,0 +1,4 @@
+- `arastirma/pdf_olustur3.py`: v3 PDF üretim betiği eklendi — 6 test vakası geçti.
+- `arastirma/makale_v3_dogrulanmis.md`: bölümler ve korunmuş Ek A birleştirildi — 1 test vakası geçti.
+- `arastirma/makale_v3.html`: tablo/şekil CSS’i ve yollar üretildi — 3 test vakası geçti.
+- `arastirma/makale_v3.pdf`: Edge headless ile başarıyla üretildi — 1 test vakası geçti.

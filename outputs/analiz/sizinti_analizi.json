@@ -1,0 +1,39 @@
+{
+  "kaynak": "Kaggle kushagratandon12/diabetic-retinopathy-balanced hazır bölmesi",
+  "hasta_kimligi_kurali": "^(.+?)[_-](?:left|right)(?:[._-].*)?$",
+  "train": {
+    "goruntu": 34792,
+    "hasta": 10314,
+    "aug_kopya": 23620,
+    "kimliksiz": 0
+  },
+  "val": {
+    "goruntu": 9940,
+    "hasta": 5334,
+    "aug_kopya": 6766,
+    "kimliksiz": 0
+  },
+  "test": {
+    "goruntu": 4971,
+    "hasta": 3374,
+    "aug_kopya": 3365,
+    "kimliksiz": 0
+  },
+  "test_hasta_trainde_de": 2822,
+  "val_hasta_trainde_de": 4309,
+  "yeni_bolme": {
+    "hasta": {
+      "train": 7367,
+      "val": 1472,
+      "test": 1475
+    },
+    "goruntu": {
+      "train": 24855,
+      "val": 4969,
+      "test": 4968
+    },
+    "ortusme_train_test": 0,
+    "ortusme_train_val": 0,
+    "ortusme_val_test": 0
+  }
+}

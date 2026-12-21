@@ -53,6 +53,11 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+## Makale
+
+- [Makale (PDF)](arastirma/makale.pdf)
+- [Makale metni (Markdown)](arastirma/makale_dogrulanmis.md)
+
 ## Kullanım
 
 ```bash
@@ -67,7 +72,18 @@ python -m src.evaluate --data-dir data/splits --checkpoint outputs/checkpoints/b
 
 # 4) Tek bir görüntü üzerinde tahmin
 python -m src.predict --image path/to/image.jpg --checkpoint outputs/checkpoints/best_model.pt
+
+# GPU (RTX 4060 8 GB), 384 px + Ben Graham; multiple seeds
+python -m src.train --data-dir data/splits --config configs/config_gpu.yaml --seeds 42 123 456
+
+# Grad-CAM, independent external validation, and ONNX export
+python -m src.gradcam --image path/to/image.jpg --checkpoint outputs/checkpoints/best_model.pt --out outputs/cam.png
+python -m src.external_eval --csv data/aptos/test.csv --image-dir data/aptos/images --checkpoint outputs/checkpoints/best_model.pt
+python -m src.export_onnx --checkpoint outputs/checkpoints/best_model.pt --out outputs/model.onnx
 ```
+
+Eğitim yapmadan depodaki hazır ağırlıkları kullanmak için komutlarda checkpoint yolunu
+`models/best_model.pt` olarak verin.
 
 ## Proje Yapısı
 
@@ -82,8 +98,10 @@ src/
   utils.py            # ortak yardımcı fonksiyonlar (seed, config yükleme, metrikler)
 configs/
   config.yaml         # eğitim hiperparametreleri
+models/
+  best_model.pt       # depoda paylaşılan eğitilmiş model
 outputs/
-  checkpoints/        # eğitilmiş model ağırlıkları (git'e dahil değil)
+  checkpoints/        # yerel eğitim çıktıları (git'e dahil değil)
   logs/                # eğitim logları / metrikler (git'e dahil değil)
 ```
 
