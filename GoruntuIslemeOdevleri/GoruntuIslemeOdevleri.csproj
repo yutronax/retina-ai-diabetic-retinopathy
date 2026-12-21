@@ -13,10 +13,12 @@
 
   <ItemGroup>
     <None Include="Ornekler\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="model\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="OpenCvSharp5.Windows" Version="5.0.0.20261018" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.23.2" />
   </ItemGroup>
 
 </Project>

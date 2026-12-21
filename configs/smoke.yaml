@@ -1,7 +1,10 @@
 seed: 42
 
+split:
+  on_missing_id: error
+
 data:
-  image_size: 224
+  image_size: 32
   num_classes: 5
   class_names: ["No_DR", "Mild", "Moderate", "Severe", "Proliferate_DR"]
   batch_size: 16
@@ -9,14 +12,19 @@ data:
 
 model:
   arch: efficientnet_b0
-  pretrained: true
+  pretrained: false
   dropout: 0.3
 
 train:
-  epochs: 2
+  selection_metric: qwk
+  epochs: 1
   lr: 0.0003
   weight_decay: 0.00001
   patience: 5
   use_class_weights: true
   checkpoint_dir: outputs/checkpoints_smoke
   log_dir: outputs/logs_smoke
+
+evaluate:
+  n_boot: 10
+  ece_bins: 5
