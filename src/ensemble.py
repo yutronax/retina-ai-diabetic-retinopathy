@@ -62,7 +62,8 @@ def dump(args):
         aptos = DataLoader(CsvImages(args.aptos_csv, args.aptos_dir,
                                      build_transforms(size, False, cfg.get("preprocess"))),
                            batch_size=bs, num_workers=2)
-        for split, loader in (("val", val_loader), ("test", test_loader), ("aptos", aptos)):
+        splits = [(args.ext_name, aptos)] if args.only_ext else [("val", val_loader), ("test", test_loader), (args.ext_name, aptos)]
+        for split, loader in splits:
             p, pf, y = predict(model, loader, device)
             np.savez(out / f"{name}_{split}.npz", p=p, pf=pf, y=y)
             print(name, split, len(y), flush=True)
@@ -91,37 +92,43 @@ def analyse(args):
     qwk = lambda a, b: cohen_kappa_score(a, b, weights="quadratic")
     d = Path(args.out_dir)
     names = [Path(c).stem for c in args.checkpoints]
+    ext = args.ext_name
     load = lambda n, s: np.load(d / f"{n}_{s}.npz")
     rows = []
 
     def variant(label, members, tta, thresh):
         P = {}
-        for s in ("val", "test", "aptos"):
+        for s in ("val", "test", ext):
             arr = [load(n, s) for n in members]
             P[s] = np.mean([(a["p"] + a["pf"]) / 2 if tta else a["p"] for a in arr], axis=0)
             P[s + "_y"] = arr[0]["y"]
         if thresh:
             grade = np.arange(5)
             t = fit_thresholds(P["val"] @ grade, P["val_y"], qwk)
-            pred = {s: apply_thresholds(P[s] @ grade, t) for s in ("val", "test", "aptos")}
+            pred = {s: apply_thresholds(P[s] @ grade, t) for s in ("val", "test", ext)}
         else:
-            t, pred = None, {s: P[s].argmax(1) for s in ("val", "test", "aptos")}
+            t, pred = None, {s: P[s].argmax(1) for s in ("val", "test", ext)}
         r = {"varyant": label, "esikler": None if t is None else [round(float(x), 3) for x in t]}
-        for s in ("val", "test", "aptos"):
+        for s in ("val", "test", ext):
             m = classification_metrics(P[s + "_y"].tolist(), pred[s].tolist(), P[s].tolist())
             r[s] = {k: round(float(m[k]), 4) for k in ("qwk", "macro_f1", "referable_roc_auc", "ece")}
             r[s]["accuracy"] = round(float((pred[s] == P[s + "_y"]).mean()), 4)
         rows.append(r)
-        print(label, {s: r[s]["qwk"] for s in ("val", "test", "aptos")}, flush=True)
+        print(label, {s: r[s]["qwk"] for s in ("val", "test", ext)}, flush=True)
 
     for n in names:
         variant(f"tek:{n}", [n], False, False)
+    if args.groups:
+        for g in args.groups:
+            label, members = g.split("=")
+            variant(label, members.split(","), True, False)
+            variant(label + "+esik", members.split(","), True, True)
     variant("topluluk", names, False, False)
     variant("topluluk+TTA", names, True, False)
     variant("topluluk+TTA+esik", names, True, True)
     for n in names:
         variant(f"tek:{n}+esik", [n], False, True)
-    json.dump(rows, open(d / "ensemble_sonuc.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    json.dump(rows, open(d / f"ensemble_sonuc_{ext}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 
 def main():
@@ -132,6 +139,9 @@ def main():
     ap.add_argument("--aptos-csv", default="")
     ap.add_argument("--aptos-dir", default="")
     ap.add_argument("--out-dir", default="outputs/ensemble")
+    ap.add_argument("--ext-name", default="aptos")
+    ap.add_argument("--only-ext", action="store_true")
+    ap.add_argument("--groups", nargs="*", default=[], help="etiket=uye1,uye2 biçiminde alt topluluklar")
     a = ap.parse_args()
     dump(a) if a.mode == "dump" else analyse(a)
 
