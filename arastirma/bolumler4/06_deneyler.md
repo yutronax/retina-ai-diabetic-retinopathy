@@ -4,7 +4,7 @@
 
 Deneyler aynı hasta düzeyinde ayrılmış iç bölme üzerinde yürütüldü. İç test (n=4.968), APTOS 2019 (n=3.662) ve Messidor-2 (n=1.744) ayrı değerlendirme ortamları olarak ele alındı. B0-T42, B0-T123 ve B0-T456 aynı mimarinin farklı rastgelelik tohumlarını; B3-T42 ve B3-T123 sıralı kayıpla eğitilmiş B3 üyelerini ifade eder. Model seçimi ve derece eşiklerinin öğrenilmesi doğrulama verisinde yapıldı. Dış veri etiketleri, model kontrol noktası ya da eşik seçmek için kullanılmadı.
 
-Tek model değerlendirme çıktılarıyla topluluk analizinde yeniden hesaplanan tek model çıktıları ayrı çalıştırmalardır. Bunların bazı QWK ve makro-F1 değerleri üçüncü ondalıkta farklılaşır. Bu nedenle ilk tek model tablolarında bağımsız değerlendirme kayıtları, topluluk karşılaştırmalarında aynı topluluk çalıştırmasının olasılıkları kullanıldı. Aynı sayıyı farklı kaynaklardan seçerek daha yüksek sonuç elde etme yoluna gidilmedi. Tablolarda görülen yuvarlama, hesaplama tamamlandıktan sonra üç ondalıkla uygulandı; farklar kaynak değerlerden hesaplandığında yuvarlanmış iki hücrenin farkından ayrılabilir.
+Tek model değerlendirme çıktılarıyla topluluk analizinde yeniden hesaplanan tek model çıktıları ayrı çalıştırmalardır. Bunların bazı QWK ve makro-F1 değerleri üçüncü ondalıkta farklılaşır. Bu nedenle ilk tek model tablolarında bağımsız değerlendirme kayıtları, topluluk karşılaştırmalarında aynı topluluk çalıştırmasının olasılıkları kullanıldı. Tablolarda görülen yuvarlama, hesaplama tamamlandıktan sonra üç ondalığa standart yuvarlama kuralıyla (yarım değerler yukarı) uygulandı; farklar kaynak değerlerden hesaplandığında yuvarlanmış iki hücrenin farkından ayrılabilir.
 
 ### 5.2 Veri sızıntısı analizi
 
@@ -27,7 +27,7 @@ Sıfır hasta kesişimi, aynı kimlik altında kayıtlı örneklerin bölümler 
 
 ### 5.3 İç test sonuçları
 
-B0-T42 bağımsız değerlendirmesinde QWK 0,777 ve hasta düzeyinde bootstrap yüzde 95 güven aralığı 0,745–0,806'dır. Makro-F1 0,603 ve aralığı 0,572–0,633; sevk AUC 0,908 ve aralığı 0,890–0,924'tür. Derece-MAE 0,563, Brier 0,534 ve ECE 0,066 bulunmuştur. Tablo 4, toplu değerlerin hangi sınıf örüntülerini örttüğünü göstermek için sınıf ölçütlerini verir.
+B0-T42 bağımsız değerlendirmesinde QWK 0,777 ve hasta düzeyinde bootstrap yüzde 95 güven aralığı 0,745–0,806'dır. Makro-F1 0,603 ve aralığı 0,572–0,633; sevk AUC 0,908 ve aralığı 0,890–0,924'tür. Derece-MAE 0,563, Brier 0,534 ve ECE 0,066 bulunmuştur. Tablo 4, sınıf bazında değerlendirme ölçütlerini verir.
 
 **Tablo 4.** B0-T42 sınıf ölçütleri; İç test; n=4.968
 
@@ -39,7 +39,7 @@ B0-T42 bağımsız değerlendirmesinde QWK 0,777 ve hasta düzeyinde bootstrap y
 | Şiddetli | 0,674 | 0,612 | 0,925 | 0,641 | 0,883 | 999 |
 | Proliferatif | 0,770 | 0,705 | 0,947 | 0,736 | 0,933 | 998 |
 
-Tablo 4'te en yüksek F1 Proliferatif sınıfta 0,736, en düşük Orta sınıfta 0,493'tür; fark 0,243'tür. En yüksek duyarlılık DR yok sınıfında 0,743, en düşük Orta sınıfta 0,467 ve fark 0,276'dır. Kesinlik Proliferatif sınıfta 0,770 ile en yüksek, Orta sınıfta 0,523 ile en düşüktür; fark 0,247'dir. Sınıf desteklerinin 971–1.000 arasında olması, bu örüntünün yalnız büyük bir test sınıfına doğru tahmin yapılarak açıklanamayacağını gösterir.
+Tablo 4'te en yüksek F1 Proliferatif sınıfta 0,736, en düşük Orta sınıfta 0,493'tür; fark 0,243'tür. En yüksek duyarlılık DR yok sınıfında 0,743, en düşük Orta sınıfta 0,467 ve fark 0,276'dır. Kesinlik Proliferatif sınıfta 0,770 ile en yüksek, Orta sınıfta 0,523 ile en düşüktür; fark 0,247'dir. Sınıf desteklerinin 971–1.000 arasında olduğu görülmektedir.
 
 Karışıklık matrisi Şekil 1'de, sevk ROC eğrisi Şekil 2'de ve güvenilirlik grafiği Şekil 3'te verilmiştir. Matris derece hatasının yönünü, ROC eğrisi ikili sevk sıralamasını, güvenilirlik grafiği ise güven ile gözlenen doğruluğun ilişkisini gösterir. Aynı sınıflandırıcı bu üç gösterimde farklı bir açıdan değerlendirilir; yüksek bir AUC bütün derece sınıflarının aynı duyarlılığa sahip olduğunu belirtmez.
 
@@ -60,9 +60,9 @@ Tablo 5 ham renkli APTOS girdisiyle eğitim biçimine uyumlu ön işlemeden geç
 | Ham APTOS | -0,174 | 0,146 | 1,379 | 0,858 | 0,215 | 0,539 |
 | Uyumlu APTOS | 0,837 | 0,402 | 0,432 | 0,569 | 0,114 | 0,958 |
 
-Tablo 5'te en yüksek QWK uyumlu girdide 0,837, en düşük ham girdide −0,175'tir; kaynak değerlerle fark 1,011'dir. Makro-F1 0,146'dan 0,402'ye 0,256; sevk AUC 0,539'dan 0,958'e 0,420 artmıştır. Hata ölçütlerinde en düşük değerler uyumlu girdidedir: MAE 1,379'dan 0,432'ye, Brier 0,858'den 0,569'a, ECE 0,215'ten 0,114'e değişir. Kaynak değerlerden hesaplanan azalmalar sırasıyla 0,947, 0,288 ve 0,101'dir.
+Tablo 5'te en yüksek QWK uyumlu girdide 0,837, en düşük ham girdide −0,174'tür; kaynak değerlerle fark 1,011'dir. Makro-F1 0,146'dan 0,402'ye 0,256; sevk AUC 0,539'dan 0,958'e 0,420 artmıştır. Hata ölçütlerinde en düşük değerler uyumlu girdidedir: MAE 1,379'dan 0,432'ye, Brier 0,858'den 0,569'a, ECE 0,215'ten 0,114'e değişir. Kaynak değerlerden hesaplanan azalmalar sırasıyla 0,947, 0,288 ve 0,101'dir.
 
-Bu farklar ön işlemenin değerlendirme sonucunu değiştirdiğini gösterir; bütün sınıfların aynı ölçüde ayrıldığını göstermez. Uyumlu APTOS'taki 370 Hafif görüntünün hiçbiri Hafif olarak tahmin edilmemiştir; bunların 219'u Orta, 83'ü Şiddetli tahmin edilmiştir. Beş sınıflı QWK'nin yükselmesi bu sınıftaki sıfır duyarlılığı ortadan kaldırmaz. Bu nedenle dış veri değerlendirmesinde yalnız QWK'ye dayanarak sınıf düzeyindeki davranış çıkarılmamıştır. Ön işleme karşılaştırması Şekil 4'te, uyumlu APTOS matrisi Şekil 5'te gösterilmiştir.
+Ham ve uyumlu girdi değerlendirmelerinde farklı ölçüt değerleri elde edilmiştir; bütün sınıfların aynı ölçüde ayrıldığını göstermez. Uyumlu APTOS'taki 370 Hafif görüntünün hiçbiri Hafif olarak tahmin edilmemiştir; bunların 219'u Orta, 83'ü Şiddetli tahmin edilmiştir. Beş sınıflı QWK'nin yükselmesi bu sınıftaki sıfır duyarlılığı ortadan kaldırmaz. Bu nedenle dış veri değerlendirmesinde yalnız QWK'ye dayanarak sınıf düzeyindeki davranış çıkarılmamıştır. Ön işleme karşılaştırması Şekil 4'te, uyumlu APTOS matrisi Şekil 5'te gösterilmiştir.
 
 ![Şekil 4. APTOS 2019 ham ve uyumlu ön işleme ölçütleri](../sekiller/aptos_uyum.png)
 
@@ -70,7 +70,7 @@ Bu farklar ön işlemenin değerlendirme sonucunu değiştirdiğini gösterir; b
 
 ### 5.5 Çoklu tohum tekrarı
 
-B0 tohum tekrarı Tablo 6'da verilmiştir. Aynı veri bölmesi üzerinde ayrı başlangıçlar kullanıldığı için tohumlar farklı test örneklemleri değildir. Değişim, eğitimdeki rastgelelik ve seçilen kontrol noktasının etkisini içerir. Üç tekrar, geniş bir rastgelelik dağılımının kesin tahmini olarak sunulmamıştır.
+B0 tohum tekrarı Tablo 6'da verilmiştir. Aynı veri bölmesi üzerinde ayrı başlangıçlar kullanıldığı için tohumlar farklı test örneklemleri değildir. Tekrarlar arasında ölçüt değerleri farklılaşmıştır; bu farkın nedenleri ayrıştırılmamıştır. Üç tekrar, geniş bir rastgelelik dağılımının kesin tahmini olarak sunulmamıştır.
 
 **Tablo 6.** B0 rastgelelik tohumu tekrarları; İç test n=4.968 ve APTOS 2019 n=3.662
 
@@ -95,7 +95,7 @@ Tablo 7, B3-T42 ve B3-T123 bağımsız test sonuçlarını verir. B3 koşulunda 
 | B3-T42 | 0,798 | 0,612 | 0,520 | 0,539 | 0,103 | 0,920 |
 | B3-T123 | 0,805 | 0,606 | 0,520 | 0,524 | 0,071 | 0,923 |
 
-Tablo 7'de en yüksek QWK B3-T123 için 0,805, en düşük B3-T42 için 0,798'dir; fark 0,007'dir. Sevk AUC 0,923 ile B3-T123'te daha yüksek, makro-F1 0,612 ile B3-T42'de daha yüksektir. Brier ve ECE B3-T123'te sırasıyla 0,524 ve 0,071 iken B3-T42'de 0,539 ve 0,103'tür. Eğitim geçmişleri sırasıyla yedi ve sekiz eğitim dönemi kaydeder. Bu sayılar yapılandırılmış 20 dönem üst sınırına ulaşıldığını göstermez; erken durdurmayla uyumludur.
+Tablo 7'de en yüksek QWK B3-T123 için 0,805, en düşük B3-T42 için 0,798'dir; fark 0,008'dir. Sevk AUC 0,923 ile B3-T123'te daha yüksek, makro-F1 0,612 ile B3-T42'de daha yüksektir. Brier ve ECE B3-T123'te sırasıyla 0,524 ve 0,071 iken B3-T42'de 0,539 ve 0,103'tür. Eğitim geçmişleri sırasıyla sekiz ve yedi eğitim dönemi kaydeder. Bu sayılar yapılandırılmış 20 dönem üst sınırına ulaşıldığını göstermez; erken durdurmayla uyumludur.
 
 ### 5.7 Topluluk ve eşik sonuçları
 
@@ -112,9 +112,9 @@ Tablo 8 aynı topluluk analizinin iç test sonuçlarını gösterir. B0×3, B3×
 | Tümü×5 | 0,820 | 0,640 | 0,931 | 0,640 | 0,022 |
 | Tümü×5+eşik | 0,841 | 0,514 | 0,931 | 0,530 | 0,022 |
 
-Tablo 8'de en yüksek QWK Tümü×5+eşik için 0,841, en düşük B3×2 için 0,813'tür; fark 0,028'dir. En yüksek makro-F1 Tümü×5 için 0,640, en düşük B3×2+eşik için 0,510 ve fark 0,131'dir. Tümü×5'e eşik uygulanması QWK'yi kaynak değerlerle 0,022 artırırken makro-F1'i 0,127 ve doğruluğu 0,110 azaltır. AUC 0,932 düzeyinde aynı kalır. Böylece QWK için öğrenilen kararın bütün ölçütlerde eş yönlü bir değişim oluşturmadığı görülür.
+Tablo 8'de en yüksek QWK Tümü×5+eşik için 0,841, en düşük B3×2 için 0,813'tür; fark 0,028'dir. En yüksek makro-F1 Tümü×5 için 0,640, en düşük B3×2+eşik için 0,510 ve fark 0,131'dir. Tümü×5'e eşik uygulanması QWK'yi kaynak değerlerle 0,021 artırırken makro-F1'i 0,127 ve doğruluğu 0,110 azaltır. AUC 0,931 düzeyinde aynı kalır.
 
-ECE sütunu aynı olasılıkların güvenini ölçer. Derece eşikleri olasılık vektörünü değiştirmediğinden eşikli ve eşiksiz satırlarda aynı ECE elde edilir. Bu durum eşikli kararın kalibre edildiği anlamına gelmez. Model içi topluluklar ve farklı mimarili topluluk aynı ağırlıklandırma kuralıyla kurulmuştur; hiçbir üyeye doğrulama performansına göre ayrı bir katsayı verilmemiştir. Tümü×5 sonucu hem üç B0 hem iki B3 üyesini içerdiğinden yalnız mimari çeşitliliği ile model sayısının etkisi bu tablodan ayrılamaz.
+ECE sütunu, tahmin güveni ile gözlenen doğruluk arasındaki kalibrasyon farkını gösterir. Derece eşikleri olasılık vektörünü değiştirmediğinden eşikli ve eşiksiz satırlarda aynı ECE elde edilir. Bu durum eşikli kararın kalibre edildiği anlamına gelmez. Model içi topluluklar ve farklı mimarili topluluk aynı ağırlıklandırma kuralıyla kurulmuştur; hiçbir üyeye doğrulama performansına göre ayrı bir katsayı verilmemiştir. Tümü×5 sonucu hem üç B0 hem iki B3 üyesini içerdiğinden yalnız mimari çeşitliliği ile model sayısının etkisi bu tablodan ayrılamaz.
 
 APTOS topluluk sonuçları Tablo 9'da sunulmuştur. Aynı doğrulama eşiklerinin dış veriye aktarılması, dış etiketlerle yeniden eşik ayarı yapılmasından ayrılır. Bu aktarım, eşik kuralının iç doğrulama ortamından başka bir dağılıma taşındığında nasıl davrandığını gösterir.
 
@@ -129,7 +129,7 @@ APTOS topluluk sonuçları Tablo 9'da sunulmuştur. Aynı doğrulama eşiklerini
 | Tümü×5 | 0,869 | 0,464 | 0,968 | 0,698 | 0,056 |
 | Tümü×5+eşik | 0,856 | 0,458 | 0,968 | 0,623 | 0,056 |
 
-Tablo 9'da QWK Tümü×5 için 0,869 ile en yüksek, B3×2+eşik için 0,852 ile en düşüktür; kaynak değerlerle fark 0,018'dir. Tümü×5'e eşik uygulanınca QWK 0,856'ya, makro-F1 0,458'e ve doğruluk 0,623'e değişir. QWK azalması kaynak değerlerle 0,013'tür. İç testte QWK artışı sağlayan aynı karar kuralının APTOS'ta azalma üretmesi, eşik seçiminin yapıldığı dağılıma bağlılığını gösterir. Bu sonuç dış veri üzerinde yeni bir eşik araması yapılarak düzeltilmiş olarak raporlanmamıştır.
+Tablo 9'da QWK Tümü×5 için 0,869 ile en yüksek, B3×2+eşik için 0,852 ile en düşüktür; kaynak değerlerle fark 0,018'dir. Tümü×5'e eşik uygulanınca QWK 0,856'ya, makro-F1 0,458'e ve doğruluk 0,623'e değişir. QWK azalması kaynak değerlerle 0,013'tür. İç testte QWK artışı sağlayan aynı karar kuralının APTOS'ta azalma ürettiği görülmüştür; bu durum eşiklerin iç doğrulama dağılımına bağlılıkla tutarlı olabilir. Bu sonuç dış veri üzerinde yeni bir eşik araması yapılarak düzeltilmiş olarak raporlanmamıştır.
 
 ### 5.8 Messidor-2 dış doğrulama
 
@@ -139,7 +139,7 @@ Messidor-2 değerlendirmesi 1.744 derecelendirilebilir görüntü içerir. Sın�
 
 | Varyant | QWK | makro-F1 | sevk AUC | doğruluk | ECE |
 |---|---|---|---|---|---|
-| B0×3 | 0,650 | 0,482 | 0,935 | 0,694 | 0,036 |
+| B0×3 | 0,650 | 0,483 | 0,935 | 0,694 | 0,036 |
 | B0×3+eşik | 0,669 | 0,416 | 0,935 | 0,657 | 0,036 |
 | B3×2 | 0,765 | 0,530 | 0,950 | 0,729 | 0,056 |
 | B3×2+eşik | 0,784 | 0,470 | 0,950 | 0,681 | 0,056 |
@@ -152,8 +152,8 @@ Messidor-2'nin çoğunluk sınıfı DR yoktur ve Proliferatif destek yalnız 35 
 
 ### 5.9 Literatürle karşılaştırma
 
-Tümü×5'in Messidor-2 sevk AUC'si 0,950, Gulshan ve arkadaşlarının 0,990 sonucundan 0,040 düşük, Voets ve arkadaşlarının 0,853 sonucundan 0,097 yüksektir [1], [9]. Bu farklar aynı görüntülerde eşleştirilmiş karşılaştırmalar değildir. Mevcut 1.744 görüntülü alt küme, Gulshan'ın 1.748 görüntülü değerlendirmesiyle aynı büyüklükte değildir. Ayrıca sevk hedefinin maküla ödemini içerip içermemesi sonucun anlamını değiştirir. Bu nedenlerle sayısal fark, yöntemlerden birinin bütün klinik koşullarda üstünlüğü olarak kullanılmamıştır.
+Tümü×5'in Messidor-2 sevk AUC'si 0,950, Gulshan ve arkadaşlarının 0,990 sonucundan 0,040 düşük, Voets ve arkadaşlarının 0,853 sonucundan 0,097 yüksektir [1], [9]. Bu farklar aynı görüntülerde eşleştirilmiş karşılaştırmalar değildir. Mevcut 1.744 görüntülü alt küme, Gulshan ve arkadaşlarının 1.748 görüntülü (1.745'i tamamen derecelendirilebilir) Messidor-2 değerlendirmesiyle aynı büyüklükte değildir [1]. Ayrıca sevk hedefinin maküla ödemini içerip içermemesi sonucun anlamını değiştirir. Bu nedenlerle sayısal fark, yöntemlerden birinin bütün klinik koşullarda üstünlüğü olarak kullanılmamıştır.
 
-Chilukoti ve arkadaşlarının Messidor QWK'si 0,944'tür [6]. Tümü×5'in Messidor-2 eşiksiz ve eşikli değerleri 0,700 ve 0,740 olduğundan farklar sırasıyla 0,244 ve 0,204'tür. Ancak Messidor ile Messidor-2 adları, veri sürümü ve bölme protokolü açıklanmadan aynı deney olarak kabul edilmemiştir. Tablo 1 bu karşılaştırmalarda görev ve ölçüt ayrımını korur. Beş dereceli QWK ile sevk AUC'nin farklı sonuç vermesi de çelişki değildir: ilk ölçüt bütün derece kararlarını, ikincisi birleştirilmiş ikili olasılık sıralamasını değerlendirir.
+Chilukoti ve arkadaşlarının Messidor veri kümesindeki QWK'si 0,944'tür [6]. Tümü×5'in Messidor-2 eşiksiz ve eşikli değerleri 0,700 ve 0,740 olduğundan farklar sırasıyla 0,244 ve 0,204'tür. Ancak Messidor ile Messidor-2 adları, veri sürümü ve bölme protokolü açıklanmadan aynı deney olarak kabul edilmemiştir. Tablo 1 bu karşılaştırmalarda görev ve ölçüt ayrımını korur. Beş dereceli QWK ile sevk AUC'nin farklı sonuç vermesi de çelişki değildir: ilk ölçüt bütün derece kararlarını, ikincisi birleştirilmiş ikili olasılık sıralamasını değerlendirir.
 
-Mevcut deneyler ortak bir iç bölme, iki dış veri ortamı ve açık karar tanımıyla raporlanmıştır. Bulguların kapsamı bu retrospektif görüntülerle sınırlıdır. Klinik iş akışındaki görüntülenebilirlik, hasta başına sevk, üst okuma ve prospektif izlem bu tablolardaki sonuçlardan çıkarılmamıştır. Bu boyutlar Abràmoff ve Ruamviboonsuk çalışmalarında farklı tasarımlar altında değerlendirilmiştir [2], [11]. Böylece literatür karşılaştırması yalnız sayıları yan yana vermekle kalmaz, hangi iddianın hangi deney birimiyle desteklendiğini de ayırır.
+Mevcut deneyler ortak bir iç bölme, iki dış veri ortamı ve açık karar tanımıyla raporlanmıştır. Bulguların kapsamı bu retrospektif görüntülerle sınırlıdır. Klinik iş akışındaki görüntülenebilirlik, hasta başına sevk, üst okuma ve prospektif izlem bu tablolardaki sonuçlardan çıkarılmamıştır. Bu boyutlar Abràmoff ve Ruamviboonsuk çalışmalarında farklı tasarımlar altında değerlendirilmiştir [2], [11].
