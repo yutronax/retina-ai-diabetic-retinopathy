@@ -46,10 +46,10 @@ $$
 burada $L_{CE}$ PyTorch ağırlıklı ortalama çapraz entropisini, $B$ mini yığın büyüklüğünü, $n$ örnek indisini, $y_n$ hedef sınıfı, $\alpha_{y_n}$ hedef ağırlığını ve $p_{n,y_n}$ hedef sınıfa verilen olasılığı belirtir.
 
 $$
-\hat y_n=\sum_{k=0}^{C-1}k p_{n,k},\qquad L=L_{CE}+\lambda\,\mathrm{SmoothL1}(\hat y_n,y_n)
+\hat y_n=\sum_{k=0}^{C-1}k p_{n,k},\qquad L=L_{CE}+\lambda\,\frac{1}{B}\sum_{n=1}^{B}\mathrm{SmoothL1}(\hat y_n,y_n)
 $$
 
-burada $\hat y_n$ beklenen sıralı dereceyi, $n$ mini yığın içindeki örnek indisini, $C$ sınıf sayısını, $k$ sınıf indisini, $p_{n,k}$ sınıf olasılığını, $L$ toplam kaybı, $L_{CE}$ çapraz entropiyi, $\lambda$ sıralı kayıp katsayısını ve $y_n$ hedef dereceyi belirtir.
+burada $\hat y_n$ beklenen sıralı dereceyi, $n$ mini yığın içindeki örnek indisini, SmoothL1 terimi mini yığın üzerinde ortalama alınarak indirgenir, $C$ sınıf sayısını, $k$ sınıf indisini, $p_{n,k}$ sınıf olasılığını, $L$ toplam kaybı, $L_{CE}$ çapraz entropiyi, $\lambda$ sıralı kayıp katsayısını ve $y_n$ hedef dereceyi belirtir.
 
 ### 4.7 Eğitim ve model seçimi
 
@@ -112,9 +112,9 @@ burada $p_{\mathrm{sevk}}$ sevk edilebilir DR olasılığını, $p_2$ Orta NPDR,
 
 ECE hesabında güven, en yüksek sınıf olasılığı; doğruluk, en yüksek olasılıklı sınıfın gerçek sınıfa eşitliğidir. Güven aralığı 15 eşit kutuya ayrılır. Son kutu üst sınırını içerirken diğer kutular üst sınırını içermez. Boş kutular katkı üretmez. Eşikli derece tahmini sonradan değişse bile uygulamadaki ECE aynı olasılıkların argmax kararını kullanır; dolayısıyla eşikli kararın ayrı kalibrasyonu ölçülmüş değildir. Brier bütün sınıf olasılıklarını kullanır ve sınıf sayısına tekrar bölünmez.
 
-Sevk AUC için pozitif gerçek etiket iki veya üzeridir; olasılık ikinci, üçüncü ve dördüncü sınıfların toplamıdır. Bu toplama işlemi derece kararından bağımsızdır. Doğruluk bütün görüntülerde doğru derece oranını, derece ortalama mutlak hatası (mean absolute error, MAE) gerçek ve kestirilen derece arasındaki mutlak farkın ortalamasını verir. Böylece tek bir ölçütün örtük tercihleri yerine farklı hata görünümleri birlikte raporlanır.
+Sevk AUC için pozitif gerçek etiket iki veya üzeridir; olasılık ikinci, üçüncü ve dördüncü sınıfların toplamıdır. Bu toplama işlemi derece kararından bağımsızdır. Doğruluk bütün görüntülerde doğru derece oranını, derece ortalama mutlak hatası (mean absolute error, MAE) gerçek ve kestirilen derece arasındaki mutlak farkın ortalamasını verir. Değerlendirmede farklı hata türlerini ölçen birden fazla ölçüt raporlanmıştır.
 
-Hasta düzeyinde bootstrap yeniden örneklemede benzersiz hasta kimlikleri yerine koymalı seçilir ve seçilen hastanın bütün görüntüleri birlikte alınır. İşlem 1.000 kez tekrarlanır; QWK, makro-F1 ve sevk AUC için yüzde 2,5 ve 97,5 yüzdelikleri güven aralığı olarak kullanılır. Yeniden örnekleme birimi görüntü değildir. Kimlik eşlemesindeki bir hata bu güven aralığının anlamını da değiştirir; hasta ayrıklığı ile istatistiksel belirsizlik bu nedenle aynı kimlik sözleşmesine bağlıdır.
+Hasta düzeyinde bootstrap yeniden örneklemede benzersiz hasta kimlikleri yerine koymalı seçilir ve seçilen hastanın bütün görüntüleri birlikte alınır. İşlem 1.000 kez tekrarlanır; QWK, makro-F1 ve sevk AUC için yüzde 2,5 ve 97,5 yüzdelikleri güven aralığı olarak kullanılır. Yeniden örnekleme birimi görüntü değildir. Hasta düzeyinde bölme ve bootstrap işlemleri aynı hasta kimliği tanımına dayanmaktadır.
 
 ### 4.10 Açıklanabilirlik ve dağıtım
 
