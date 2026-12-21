@@ -17,6 +17,26 @@ from src.model import build_model
 from src.utils import classification_metrics, ensure_dir, get_device, load_config, set_seed
 
 
+class OrdinalAwareLoss(nn.Module):
+    """Çapraz entropi + beklenen derece (sum p_k * k) üzerinde SmoothL1.
+
+    Çıkış 5 logit olarak kalır (ONNX/C# uyumlu); ikinci terim komşu-derece hatalarını
+    uzak hatalardan daha az cezalandırarak dereceler arası sırayı öğretir.
+    """
+
+    def __init__(self, ce: nn.Module, weight: float, num_classes: int):
+        super().__init__()
+        self.ce, self.weight = ce, weight
+        self.register_buffer("grades", torch.arange(num_classes, dtype=torch.float32))
+
+    def forward(self, logits, labels):
+        loss = self.ce(logits, labels)
+        if self.weight > 0:
+            expected = torch.softmax(logits.float(), dim=1) @ self.grades
+            loss = loss + self.weight * nn.functional.smooth_l1_loss(expected, labels.float())
+        return loss
+
+
 def compute_class_weights(dataset, num_classes: int) -> torch.Tensor:
     counts = Counter(label for _, label in dataset.samples)
     total = sum(counts.values())
@@ -80,6 +100,8 @@ def train_one_seed(cfg: dict, data_dir: str, seed: int, multiple: bool = False) 
                         cfg["model"]["pretrained"], cfg["model"]["dropout"]).to(device)
     weight = compute_class_weights(train_loader.dataset, cfg["data"]["num_classes"]).to(device)
     criterion = nn.CrossEntropyLoss(weight=weight if cfg["train"]["use_class_weights"] else None)
+    ordinal_weight = float(cfg["train"].get("ordinal_weight", 0.0))
+    criterion = OrdinalAwareLoss(criterion, ordinal_weight, cfg["data"]["num_classes"]).to(device)
     tc = cfg["train"]
     optimizer = AdamW(model.parameters(), lr=tc["lr"], weight_decay=tc["weight_decay"])
     freeze_epochs = int(tc.get("freeze_backbone_epochs", 0)); set_backbone_trainable(model, freeze_epochs == 0)
