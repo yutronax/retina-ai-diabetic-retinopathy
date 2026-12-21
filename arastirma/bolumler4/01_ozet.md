@@ -1,0 +1,6 @@
+## Özet
+
+Bu çalışma, fundus fotoğraflarını DR yok, Hafif, Orta, Şiddetli ve Proliferatif sırasıyla beş diyabetik retinopati (DR) derecesine ayıran EfficientNet-B0 ve EfficientNet-B3 tabanlı bir deney hattını tanımlar. Veri hazırlama aşaması EyePACS biçimli dosya adlarından hasta kimliğini çıkarır; önce %15 test bölümünü, sonra kalan veriden 0,15/0,85 göreli oranıyla doğrulama bölümünü ayırır ve yaklaşık %70/%15/%15 eğitim-doğrulama-test dağılımı oluşturur. Kullanılan manifestte bu bölümler sırasıyla 24.855, 4.969 ve 4.968 görüntü, 7.367, 1.472 ve 1.475 hasta içermekte; üç ikili bölüm karşılaştırmasında hasta örtüşmesi sıfırdır. B3 rastgelelik tohumu 42 ve 123 iç testlerinde QWK sırasıyla 0,798 ve 0,805, makro-F1 0,612 ve 0,606, sevk edilebilir DR ROC-AUC 0,920 ve 0,923'tür. Beş modelin TTA olasılıklarını ortalayan toplulukta test, APTOS ve Messidor-2 QWK değerleri 0,820, 0,869 ve 0,700; doğrulamada öğrenilen eşikler uygulandığında 0,841, 0,856 ve 0,740'tır. Messidor-2'de sevk edilebilir DR derece ≥ 2 olarak tanımlandığında beş modelli TTA topluluğunun ROC-AUC değeri 0,950'dir.
+
+**Anahtar kelimeler:** diyabetik retinopati, fundus görüntüsü, EfficientNet, hasta düzeyinde bölme, karesel ağırlıklı kappa, dış doğrulama, test-zamanı artırma.
+
