@@ -24,7 +24,7 @@ Eğitim dönüşümleri sırasıyla ön işleme, ölçek aralığı 0,85–1,00 
 
 Model torchvision ImageNet ağırlıklarıyla başlatılan EfficientNet-B0 veya EfficientNet-B3'tür; özgün sınıflandırıcı, dropout ve omurganın son özellik sayısından beş logite giden doğrusal katmanla değiştirilir. B0 yapılandırmasında dropout 0,3, başlangıç öğrenme oranı 0,0003, ağırlık azalması 0,00001, mini yığın büyüklüğü 24, üst sınır 25 eğitim dönemi ve erken durdurma sabrı beş eğitim dönemi'tur. B3 yapılandırmasında giriş boyutu 448, dropout 0,4, başlangıç öğrenme oranı 0,0002, ağırlık azalması 0,0001, mini yığın büyüklüğü 16, üst sınır 20 eğitim dönemi, erken durdurma sabrı dört eğitim dönemi, ısınma ve omurga dondurma süresi birer eğitim dönemi'tur; sınıf ağırlıkları, zamanlayıcı ve karma hassasiyet etkindir.
 
-B0 yapılandırmasında ilk iki eğitim dönemi'ta sınıflandırıcı dışındaki parametrelerin `requires_grad` değeri kapatılır; üçüncü eğitim dönemi başında omurga açılır. İlk iki eğitim dönemi doğrusal ısınmada öğrenme oranı sırasıyla 0,5 ve 1,0 çarpanına getirilir; sonraki eğitim dönemi'larda kosinüs zamanlayıcı kullanılır. CUDA aygıtında `torch.autocast` ve GradScaler ile otomatik karma hassasiyet etkindir. B0 yapılandırmasında en iyi checkpoint doğrulama QWK'si arttığında yazılır ve beş ardışık iyileşmesiz eğitim dönemi sonunda eğitim durur.
+B0 yapılandırmasında ilk iki eğitim dönemi'ta sınıflandırıcı dışındaki parametrelerin `requires_grad` değeri kapatılır; üçüncü eğitim dönemi başında omurga açılır. İlk iki eğitim dönemi doğrusal ısınmada öğrenme oranı sırasıyla 0,5 ve 1,0 çarpanına getirilir; sonraki eğitim dönemi'larda kosinüs zamanlayıcı kullanılır. CUDA aygıtında `torch.autocast` ve GradScaler ile otomatik karma hassasiyet etkindir. B0 yapılandırmasında en iyi model kontrol noktası doğrulama QWK'si arttığında yazılır ve beş ardışık iyileşmesiz eğitim dönemi sonunda eğitim durur.
 
 ### 4.6 Kayıp fonksiyonları
 
@@ -59,7 +59,7 @@ Bu seçim süreci test verisinden geri bildirim almaz. Eğitim kaybındaki azalm
 
 ### 4.8 Topluluk, TTA ve eşik ayarı
 
-Her checkpoint için özgün görüntünün ve yatay çevrilmiş tensörün softmax olasılıkları ayrı kaydedilir; TTA olasılığı bu iki vektörün aritmetik ortalamasıdır. Topluluk varyantları üç B0, iki B3 veya beş modelin seçilen özgün/TTA olasılıklarını aritmetik olarak ortalar.
+Her model kontrol noktası (checkpoint) için özgün görüntünün ve yatay çevrilmiş tensörün softmax olasılıkları ayrı kaydedilir; TTA olasılığı bu iki vektörün aritmetik ortalamasıdır. Topluluk varyantları üç B0, iki B3 veya beş modelin seçilen özgün/TTA olasılıklarını aritmetik olarak ortalar.
 
 Eşiksiz tahmin argmax ile yapılır. Eşikli tahminde önce beklenen derece s=p·[0,1,2,3,4] hesaplanır; başlangıç eşikleri (0,5; 1,5; 2,5; 3,5) üç koordinat inişi turunda sırayla güncellenir. Her eşik için mevcut değerin ±0,5 çevresindeki 41 eşit aday doğrulama QWK'sine göre taranır; öğrenilen sıralı eşikler test, APTOS ve Messidor-2'ye değiştirilmeden uygulanır. B0×3 için eşikler (0,725; 1,575; 2,225; 3,175), B3×2 için (0,750; 1,425; 2,175; 2,975), beş modelli topluluk için (0,725; 1,500; 2,100; 3,000)'dır.
 
